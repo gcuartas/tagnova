@@ -1,0 +1,53 @@
+# Secrets & environment
+secrets.h
+**/secrets.h
+includes/secrets.php
+.env
+.env.*
+!.env.example
+
+# Arduino / PlatformIO build outputs & binaries
+build/
+.pio/
+*.bin
+*.hex
+*.elf
+
+# Dependencies & runtime state
+vendor/
+admin/modo.json
+assets/js/modo.json
+
+# IDE & OS files
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+
+# Secrets & environment
+secrets.h
+**/secrets.h
+includes/secrets.php
+.env
+.env.*
+!.env.example
+.clineignore
+.clinerules/
+
+# Arduino / PlatformIO build outputs & binaries
+build/
+.pio/
+*.bin
+*.hex
+*.elf
+
+# Dependencies & runtime state
+vendor/
+admin/modo.json
+assets/js/modo.json
+
+# IDE & OS files
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
