@@ -1,12 +1,42 @@
 <?php
-// config.php
-$host = '127.0.0.1'; // Your MySQL host
-$db = 'tagnova'; // Your database name
-$user = 'root'; // Your MySQL username
-$pass = ''; // Leave empty if you didn't set a password for root
+$requiredSettings = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASS'];
+$databaseSettings = [];
+$localSettingsPath = __DIR__ . DIRECTORY_SEPARATOR . 'secrets.php';
+$localSettings = [];
+
+if (is_file($localSettingsPath)) {
+    $localSettings = require $localSettingsPath;
+    if (!is_array($localSettings)) {
+        throw new RuntimeException('Local database configuration must return an array.');
+    }
+}
+
+foreach ($requiredSettings as $setting) {
+    $value = getenv($setting);
+    if ($value === false && array_key_exists($setting, $localSettings)) {
+        $value = $localSettings[$setting];
+    }
+
+    if ($value === false) {
+        error_log('Missing required database environment variable: ' . $setting . '.');
+        throw new RuntimeException('Database configuration is incomplete.');
+    }
+
+    if (!is_string($value)) {
+        throw new RuntimeException('Database configuration values must be strings.');
+    }
+
+    $databaseSettings[$setting] = $value;
+}
+
+$host = $databaseSettings['DB_HOST'];
+$db = $databaseSettings['DB_NAME'];
+$user = $databaseSettings['DB_USER'];
+$pass = $databaseSettings['DB_PASS'];
 $charset = 'utf8mb4';
 
 $conn = new mysqli($host, $user, $pass, $db);
+$conn->set_charset($charset);
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
 $options = [
@@ -15,9 +45,4 @@ $options = [
     PDO::ATTR_EMULATE_PREPARES   => false,
 ];
 
-try {
-    $pdo = new PDO($dsn, $user, $pass, $options);
-} catch (\PDOException $e) {
-    throw new \PDOException($e->getMessage(), (int)$e->getCode());
-}
-?>
+$pdo = new PDO($dsn, $user, $pass, $options);
