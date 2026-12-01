@@ -22,8 +22,16 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Handle update admin status
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user_id'])) {
+    $submittedToken = $_POST['csrf_token'] ?? null;
+    $sessionToken = $_SESSION['csrf_token'] ?? null;
+
     $user_id = $_POST['user_id'];
     $is_admin = isset($_POST['is_admin']) ? 1 : 0;
+
+    if (!is_string($submittedToken) || !is_string($sessionToken) || $sessionToken === '' || !hash_equals($sessionToken, $submittedToken) ) {
+    http_response_code(403);
+    exit('Solicitud no válida.');
+    }
 
     // Update user's admin status
     $update_query = "UPDATE users SET is_admin = ? WHERE id = ?";
@@ -33,6 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user_id'])) {
     $_SESSION['flash_message'] = "✅ Usuario actualizado con éxito!";
     header("Location: admin.php");
     exit();
+
+
 }
 
 // Handle logout
@@ -138,6 +148,7 @@ $actividades = $stmt->fetchAll();
           <td>
             <form method="POST">
               <input type="hidden" name="user_id" value="<?php echo $user['id']; ?>">
+              <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
               <input type="checkbox" name="is_admin" <?php echo $user['is_admin'] ? 'checked' : ''; ?> onchange="this.form.submit();">
             </form>
           </td>
