@@ -1,13 +1,9 @@
 <?php
-session_start();
 require_once '../includes/config.php';
 require_once '../includes/log_activity.php';
+require_once '../includes/auth_middleware.php';
 
-// Check if user is logged in and is admin
-if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
-    header("Location: auth.php");
-    exit();
-}
+require_admin();
 
 // Generate CSRF token if not already set
 // CSRF is a security measure to prevent unauthorized actions on behalf of the user. It ensures that the request is coming from the authenticated user and not from a malicious source.
@@ -45,12 +41,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user_id'])) {
 
 }
 
-// Handle logout
-if (isset($_POST['logout'])) {
-    session_destroy();
-    header("Location: auth.php");
-    exit();
-}
 
 $stmt = $pdo->prepare("SELECT accion, fecha FROM actividad_usuario WHERE user_id = ? ORDER BY fecha DESC LIMIT 20");
 $stmt->execute([$_SESSION['user_id']]);
@@ -77,15 +67,19 @@ $actividades = $stmt->fetchAll();
   <header class="mb-4">
     <nav class="navbar navbar-expand-lg navbar-dark bg-gradient px-3" style="background: linear-gradient(to right, #1c699c, rgb(73, 181, 253));">
       <div class="container-fluid">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="../auth/logout.php">
-          <img src="../assets/images/logo.svg" alt="Logo" class="headerlogo" />
-        </a>
-          <?php
-            if (isset($_SESSION['flash_message'])) {
-              echo "<div class='flash-msg'>{$_SESSION['flash_message']}</div>";
-              unset($_SESSION['flash_message']);
-          }
-          ?>
+        <form method="post" action="../auth/logout.php" class="m-0">
+          <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+          <button type="submit" class="navbar-brand d-flex align-items-center gap-2 border-0 bg-transparent p-0">
+            <img src="../assets/images/logo.svg" alt="Logo" class="headerlogo" />
+          </button>
+        </form>
+
+        <?php
+        if (isset($_SESSION['flash_message'])) {
+            echo "<div class='flash-msg'>{$_SESSION['flash_message']}</div>";
+            unset($_SESSION['flash_message']);
+        }
+        ?>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar"
           aria-controls="adminNavbar" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>

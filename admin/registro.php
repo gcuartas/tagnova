@@ -1,15 +1,9 @@
 <?php
-// registro.php
-
-session_start();
 require_once '../includes/config.php';
 require_once '../includes/log_activity.php';
+require_once '../includes/auth_middleware.php';
 
-// Check if the user is logged in and is an admin
-if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
-    header("Location: ../auth/auth.php");
-    exit();
-}
+require_admin();
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -20,49 +14,46 @@ $processed = false; // Indica si se procesó alguna acción POST
 
 // Procesar envíos de formularios (POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $submittedToken = $_POST['csrf_token'] ?? null;
-  $sessionToken = $_SESSION['csrf_token'] ?? null;
-
-  if (
-    !is_string($submittedToken) ||
-    !is_string($sessionToken) ||
-    $sessionToken === '' ||
-    !hash_equals($sessionToken, $submittedToken)
-    ) {
-    http_response_code(403);
-    exit('Solicitud no válida.');
-  }
+    require_csrf_token();
     if (isset($_POST['action'])) {
+
         // 1. Registrar Nuevo Usuario
         if ($_POST['action'] == 'registrar_usuario') {
-            $nombres = $conn->real_escape_string($_POST['nombres']);
-            $apellidos = $conn->real_escape_string($_POST['apellidos']);
-            $identificacion = $conn->real_escape_string($_POST['identificacion']);
-            $rol = $conn->real_escape_string($_POST['rol']);
-            $email = $conn->real_escape_string($_POST['email']);
+            $nombres = trim($_POST['nombres']);
+            $apellidos = trim($_POST['apellidos']);
+            $identificacion = trim($_POST['identificacion']);
+            $rol = trim($_POST['rol']);
+            $email = trim($_POST['email']);
+            $new_password = $_POST['password'];
             $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
             
             $sql = "INSERT INTO users (nombres, apellidos, identificacion, rol, email, password ) 
-                    VALUES ('$nombres', '$apellidos', '$identificacion', '$rol', '$email', '$hashed_password')";
-            registrarActividad($pdo, $_SESSION['user_id'], "Registró un nuevo usuario (ID $user_id)");
+                    VALUES (:nombres, :apellidos, :identificacion, :rol, :email, :password)";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([
+                ':nombres' => $nombres,
+                ':apellidos' => $apellidos,
+                ':identificacion' => $identificacion,
+                ':rol' => $rol,
+                ':email' => $email,
+                ':password' => $hashed_password
+            ]);
+            $newUserId = $pdo->lastInsertId();
+            registrarActividad($pdo, $_SESSION['user_id'], "Registró un nuevo usuario (ID $newUserId)");
             
-            if ($conn->query($sql) === TRUE) {
-                $newUserId = $conn->insert_id;
-                // Activar modo "registro" para que la ESP32 asocie el RFID al nuevo usuario.
-                $modoData = array("modo" => "registro", "user_id" => $newUserId);
-                file_put_contents("modo.json", json_encode($modoData));
-                $message = "Usuario registrado correctamente. ESP en modo registro para asignar el RFID al usuario ID $newUserId.";
-            } else {
-                $message = "Error al registrar usuario: " . $conn->error;
-            }
+            // Activar modo "registro" para que la ESP32 asocie el RFID al nuevo usuario.
+            $modoData = array("modo" => "registro", "user_id" => $newUserId);
+            file_put_contents(MODO_FILE_PATH, json_encode($modoData));
+            $message = "Usuario registrado correctamente. ESP en modo registro para asignar el RFID al usuario ID $newUserId.";
             $processed = true;
         }
-        // 2. Activar modo registro para asignar/modificar RFID a un usuario existente
+
+
         elseif ($_POST['action'] == 'asignar_rfid') {
-            $user_id = $conn->real_escape_string($_POST['user_id']);
-            if (!empty($user_id)) {
+            $user_id = intval($_POST['user_id']);
+            if ($user_id > 0) {
                 $modoData = array("modo" => "registro", "user_id" => $user_id);
-                if (file_put_contents("modo.json", json_encode($modoData))) {
+                if (file_put_contents(MODO_FILE_PATH, json_encode($modoData))) {
                     $message = "Modo registro activado para el usuario ID $user_id. Acerque un tag al módulo RFID para asignarlo.";
                 } else {
                     $message = "Error al activar modo registro.";
@@ -73,45 +64,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $processed = true;
         }
         // 3. Actualizar (editar) un usuario
-        elseif ($_POST['action'] == 'Actualizar Usuario') {
+                elseif ($_POST['action'] == 'Actualizar Usuario') {
             $user_id = intval($_POST['user_id']);
-            $nombres = $conn->real_escape_string($_POST['nombres']);
-            $apellidos = $conn->real_escape_string($_POST['apellidos']);
-            $identificacion = $conn->real_escape_string($_POST['identificacion']);
-            $rol = $conn->real_escape_string($_POST['rol']);
-            $rfid = $conn->real_escape_string($_POST['rfid']);
-            
+            $nombres = trim($_POST['nombres']);
+            $apellidos = trim($_POST['apellidos']);
+            $identificacion = trim($_POST['identificacion']);
+            $rol = trim($_POST['rol']);
+            $rfid = trim($_POST['rfid']);
+
             $sql = "UPDATE users SET 
-                      nombres = '$nombres', 
-                      apellidos = '$apellidos', 
-                      identificacion = '$identificacion', 
-                      rol = '$rol',
-                      rfid = '$rfid'
-                    WHERE id = $user_id";
-            if ($conn->query($sql) === TRUE) {
-                $message = "Usuario ID $user_id actualizado correctamente.";
-                registrarActividad($pdo, $_SESSION['user_id'], "Actualizó un usuario (ID $user_id)");
-            } else {
-                $message = "Error al actualizar usuario: " . $conn->error;
-            }
+                      nombres = :nombres, 
+                      apellidos = :apellidos, 
+                      identificacion = :identificacion, 
+                      rol = :rol,
+                      rfid = :rfid
+                    WHERE id = :user_id";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([
+                ':nombres' => $nombres,
+                ':apellidos' => $apellidos,
+                ':identificacion' => $identificacion,
+                ':rol' => $rol,
+                ':rfid' => $rfid,
+                ':user_id' => $user_id
+            ]);
+            $message = "Usuario ID $user_id actualizado correctamente.";
+            registrarActividad($pdo, $_SESSION['user_id'], "Actualizó un usuario (ID $user_id)");
             $processed = true;
         }
+
         // 4. Eliminar un usuario
         elseif ($_POST['action'] == 'Eliminar Usuario') {
             $user_id = intval($_POST['user_id']);
-            $sql = "DELETE FROM users WHERE id = $user_id";
-            if ($conn->query($sql) === TRUE) {
-                $message = "Usuario ID $user_id eliminado correctamente.";
-                registrarActividad($pdo, $_SESSION['user_id'], "Eliminó un usuario (ID $user_id)");
-            } else {
-                $message = "Error al eliminar usuario: " . $conn->error;
-            }
+            $sql = "DELETE FROM users WHERE id = :user_id";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([':user_id' => $user_id]);
+            $message = "Usuario ID $user_id eliminado correctamente.";
+            registrarActividad($pdo, $_SESSION['user_id'], "Eliminó un usuario (ID $user_id)");
             $processed = true;
         }
+
         // 5. Sacar manualmente la ESP del modo registro (poner en modo validación)
         elseif ($_POST['action'] == 'salir_registro') {
             $modoData = array("modo" => "validar");
-            if (file_put_contents("modo.json", json_encode($modoData))) {
+            if (file_put_contents(MODO_FILE_PATH, json_encode($modoData))) {
                 $message = "Modo registro desactivado. ESP en modo validación.";
             } else {
                 $message = "Error al cambiar el modo del módulo.";
@@ -133,25 +129,16 @@ if (isset($_GET['msg'])) {
 
 // Si se pasa un parámetro GET "editar", cargar los datos del usuario a editar
 $usuarioEdit = null;
-if (isset($_GET['editar'])) {
-    $editId = intval($_GET['editar']);
-    $sql = "SELECT * FROM users WHERE id = $editId LIMIT 1";
-    $result = $conn->query($sql);
-    if ($result && $result->num_rows > 0) {
-        $usuarioEdit = $result->fetch_assoc();
+    if (isset($_GET['editar'])) {
+        $editId = intval($_GET['editar']);
+        $stmt = $pdo->prepare("SELECT * FROM users WHERE id = :id LIMIT 1");
+        $stmt->execute([':id' => $editId]);
+        $usuarioEdit = $stmt->fetch();
     }
-}
 
-// Obtener listado de users para las secciones de asignación y búsqueda
-$sql = "SELECT id, nombres, apellidos, rfid FROM users ORDER BY id DESC";
-$result = $conn->query($sql);
-$users = array();
-if ($result && $result->num_rows > 0) {
-    while ($row = $result->fetch_assoc()) {
-        $users[] = $row;
-    }
-}
-$conn->close();
+$stmt = $pdo->query("SELECT id, nombres, apellidos, rfid FROM users ORDER BY id DESC");
+$users = $stmt->fetchAll();
+
 ?>
 
 <!DOCTYPE html>

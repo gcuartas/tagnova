@@ -23,6 +23,9 @@ const char* password = WIFI_PASSWORD;
 const char* obtenerModoURL = OBTENER_MODO_URL;
 const char* controlAccesoURL = CONTROL_ACCESO_URL;
 
+// API Key for server authentication (loaded from secrets.h)
+const char* deviceApiKey = DEVICE_API_KEY;
+
 // Variables para el modo actual
 // Por defecto, la ESP32 opera en modo "validar"
 String modoActual = "validar";  // Default mode
@@ -67,10 +70,9 @@ void setup() {
 
 
 void loop() {
-  if (WiFi.status() != WL_CONNECTED &&
-      millis() - lastWiFiRetry >= wifiRetryInterval) {
-    lastWiFiRetry = millis();
-    connectToWiFi();
+  if (WiFi.status() == WL_CONNECTED && (millis() - lastModeCheck >= modeCheckInterval)) {
+    lastModeCheck = millis();
+    updateMode();
   }
 
   // Si la ESP32 está en modo registro, emitir un beep corto cada 2 segundos
@@ -209,6 +211,7 @@ void sendHTTP(String url, bool beepOnValidate) {
   if(WiFi.status() == WL_CONNECTED) {
     HTTPClient http;
     http.begin(url);
+    http.addHeader("X-API-KEY", deviceApiKey);
     int httpCode = http.GET();
     if(httpCode > 0) {
       String response = http.getString();

@@ -1,14 +1,9 @@
 <?php
-session_start();
 require_once '../includes/config.php';
 require_once '../includes/log_activity.php';
+require_once '../includes/auth_middleware.php';
 
-// Solo usuarios autenticados
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/auth.php");
-    exit();
-}
-
+require_admin();
 $user_id = $_SESSION['user_id'];
 
 // Obtener actividades

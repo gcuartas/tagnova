@@ -31,8 +31,7 @@ includes/secrets.php
 .env
 .env.*
 !.env.example
-.clineignore
-.clinerules/
+
 
 # Arduino / PlatformIO build outputs & binaries
 build/
@@ -45,9 +44,14 @@ build/
 vendor/
 admin/modo.json
 assets/js/modo.json
+includes/modo.json
+includes/logs/
 
 # IDE & OS files
 .vscode/
 *.log
 .DS_Store
 Thumbs.db
+
+.clineignore
+.clinerules/
