@@ -1,11 +1,16 @@
 <?php
 session_start();
 require_once '../includes/config.php';
+require_once '../includes/auth_middleware.php';
 
 // Redirect to login if the user is not logged in nor user
 if (!isset($_SESSION['user_id']) || $_SESSION['is_admin']) {
     header("Location: auth.php");
     exit();
+}
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
 // Fetch user data from the database
@@ -17,34 +22,96 @@ $user = $stmt->fetch();
 
 // Handle form submission for updating user info
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf_token();
 
-require_csrf_token();
-
-    $new_email = $_POST['email'];
-    $new_password = $_POST['password'];
-    $new_rol = $_POST['rol'];
-  $new_identificacion = $_POST['identificacion'];
-
-    if (filter_var($new_email, FILTER_VALIDATE_EMAIL)) {
-        $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
-        $update_query = "UPDATE users SET nombres = ?, apellidos = ?, email = ?, password = ?, rol = ?, identificacion = ? WHERE id = ?";
-        $update_stmt = $pdo->prepare($update_query);
-        
-
-        if ($update_stmt->execute([$new_email, $hashed_password, $new_rol, $new_identificacion, $user_id]))  {
-            $success_message = "Información actualizada con éxito.";
-        } else {
-            $error_message = "Error al actualizar la información. Inténtalo de nuevo.";
+    $fields = [];
+    foreach (['nombres', 'apellidos', 'email', 'rol', 'identificacion'] as $field) {
+        $value = $_POST[$field] ?? null;
+        if (!is_string($value)) {
+            $error_message = 'Datos del formulario no válidos.';
+            break;
         }
-    } else {
-        $error_message = "Formato de correo electrónico inválido.";
+        $fields[$field] = trim($value);
+    }
+
+    $currentPassword = $_POST['current_password'] ?? '';
+    $newPassword = $_POST['new_password'] ?? '';
+    $confirmPassword = $_POST['confirm_password'] ?? '';
+
+    if (!is_string($currentPassword) || !is_string($newPassword) || !is_string($confirmPassword)) {
+        $error_message = 'Datos de contraseña no válidos.';
+    }
+
+    if (!isset($error_message)) {
+        foreach ($fields as $value) {
+            if ($value === '') {
+                $error_message = 'Todos los campos del perfil son obligatorios.';
+                break;
+            }
+        }
+    }
+
+    if (!isset($error_message) && !filter_var($fields['email'], FILTER_VALIDATE_EMAIL)) {
+        $error_message = 'Formato de correo electrónico inválido.';
+    }
+
+    $changingPassword = $currentPassword !== '' || $newPassword !== '' || $confirmPassword !== '';
+
+    if (!isset($error_message) && $changingPassword) {
+        if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
+            $error_message = 'Para cambiar la contraseña, completa los tres campos.';
+        } elseif (strlen($newPassword) < 6) {
+            $error_message = 'La nueva contraseña debe tener al menos 6 caracteres.';
+        } elseif ($newPassword !== $confirmPassword) {
+            $error_message = 'Las contraseñas nuevas no coinciden.';
+        } else {
+            $passwordStmt = $pdo->prepare('SELECT password FROM users WHERE id = ?');
+            $passwordStmt->execute([$user_id]);
+            $account = $passwordStmt->fetch();
+
+            if (!$account || !password_verify($currentPassword, $account['password'])) {
+                $error_message = 'La contraseña actual no es válida.';
+            }
+        }
+    }
+
+    if (!isset($error_message)) {
+        if ($changingPassword) {
+            $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+            $updateStmt = $pdo->prepare(
+                'UPDATE users SET nombres = ?, apellidos = ?, email = ?, password = ?, rol = ?, identificacion = ? WHERE id = ?'
+            );
+            $updateStmt->execute([
+                $fields['nombres'],
+                $fields['apellidos'],
+                $fields['email'],
+                $hashedPassword,
+                $fields['rol'],
+                $fields['identificacion'],
+                $user_id
+            ]);
+        } else {
+            $updateStmt = $pdo->prepare(
+                'UPDATE users SET nombres = ?, apellidos = ?, email = ?, rol = ?, identificacion = ? WHERE id = ?'
+            );
+            $updateStmt->execute([
+                $fields['nombres'],
+                $fields['apellidos'],
+                $fields['email'],
+                $fields['rol'],
+                $fields['identificacion'],
+                $user_id
+            ]);
+        }
+
+        $success_message = 'Información actualizada con éxito.';
     }
 }
 
-    $accesoQuery = "SELECT nombres, apellidos, identificacion, rol, hora_acceso FROM accesos WHERE user_id = ?";
-    $stmtAccesos = $pdo->prepare($accesoQuery);
-    $stmtAccesos->execute([$user_id]);
-    $accesos = $stmtAccesos->fetchAll();
+$accesoQuery = 'SELECT nombres, apellidos, identificacion, rol, hora_acceso FROM accesos WHERE user_id = ?';
+$stmtAccesos = $pdo->prepare($accesoQuery);
+$stmtAccesos->execute([$user_id]);
+$accesos = $stmtAccesos->fetchAll(PDO::FETCH_ASSOC);
 
 ?>
 
@@ -76,7 +143,12 @@ require_csrf_token();
   <li class="nav-item" role="presentation">
     <button class="btn-tab-custom" id="accesos-tab" data-bs-toggle="tab" data-bs-target="#accesos" type="button" role="tab">Historial de Accesos</button>
   </li>
-    <button class="btn-danger-custom" onclick="window.location.href='logout.php'">Cerrar Sesión</button>
+  <li class="nav-item">
+    <form method="post" action="logout.php">
+      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+      <button type="submit" class="btn-danger-custom">Cerrar Sesión</button>
+    </form>
+  </li>
 </ul>
 
 
@@ -106,12 +178,12 @@ require_csrf_token();
           <h3 class="boldtext">Actualizar Información</h3>
           <form method="POST">
               <div class="form-group">
-                  <label for="rol"> Actualizar Nombre</label>
-                  <input type="text" id="rol" name="rol" value="<?php echo htmlspecialchars($user['nombres']); ?>" required>
+                  <label for="nombres"> Actualizar Nombre</label>
+                  <input type="text" id="nombres" name="nombres" value="<?php echo htmlspecialchars($user['nombres']); ?>" required>
               </div>
               <div class="form-group">
-                  <label for="rol"> Actualizar Apellidos</label>
-                  <input type="text" id="rol" name="rol" value="<?php echo htmlspecialchars($user['apellidos']); ?>" required>
+                  <label for="apellidos"> Actualizar Apellidos</label>
+                  <input type="text" id="apellidos" name="apellidos" value="<?php echo htmlspecialchars($user['apellidos']); ?>" required>
               </div>
               <div class="form-group">
                   <label for="email">Nuevo Email</label>
@@ -119,13 +191,28 @@ require_csrf_token();
               </div>
                 <div class="form-group">
                   <label for="rol"> Actualizar Rol</label>
-                  <input type="text" id="rol" name="rol" placeholder="Ej: Administrador" required>
+                  <input type="text" id="rol" name="rol" value="<?php echo htmlspecialchars($user['rol']); ?>"placeholder="Ej: Administrador" required>
               </div>
                 <div class="form-group">
                   <label for="identificacion">Actualizar Identificación</label>
-                  <input type="text" id="identificacion" name="identificacion" placeholder="Ej: 123456" required>
+                  <input type="text" id="identificacion" name="identificacion" value="<?php echo htmlspecialchars($user['identificacion']); ?>" required>
               </div>
-              <button type="submit" class="btn-custom">Guardar Cambios</button>
+              <div class="form-group">
+              <label for="current_password">Contraseña actual</label>
+              <input type="password" id="current_password" name="current_password" autocomplete="current-password">
+              </div>
+              <div class="form-group">
+              <label for="new_password">Nueva contraseña</label>
+              <input type="password" id="new_password" name="new_password" autocomplete="new-password">
+              </div>
+              <div class="form-group">
+              <label for="confirm_password">Confirmar contraseña</label>
+              <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password">
+              </div>
+              <div class="form-group">
+                  <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+                  <button type="submit" class="btn-custom">Guardar Cambios</button>
+              </div>
           </form>
 
           <?php if (isset($success_message)): ?>
