@@ -11,11 +11,27 @@ if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
     exit();
 }
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 $message = "";
 $processed = false; // Indica si se procesó alguna acción POST
 
 // Procesar envíos de formularios (POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  $submittedToken = $_POST['csrf_token'] ?? null;
+  $sessionToken = $_SESSION['csrf_token'] ?? null;
+
+  if (
+    !is_string($submittedToken) ||
+    !is_string($sessionToken) ||
+    $sessionToken === '' ||
+    !hash_equals($sessionToken, $submittedToken)
+    ) {
+    http_response_code(403);
+    exit('Solicitud no válida.');
+  }
     if (isset($_POST['action'])) {
         // 1. Registrar Nuevo Usuario
         if ($_POST['action'] == 'registrar_usuario') {
@@ -187,6 +203,7 @@ $conn->close();
             <div class="mb-3"><label>Rol</label><input type="text" name="rol" class="form-control" required></div>
             <div class="mb-3"><label>Email</label><input type="email" name="email" class="form-control" required></div>
             <div class="mb-3"><label>Contraseña</label><input type="password" name="password" class="form-control" required></div>
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
             <button type="submit" class="boton btn-primary w-100">Registrar Usuario y Activar Modo Registro</button>
           </form>
         </div>
@@ -211,6 +228,7 @@ $conn->close();
                 <?php endforeach; ?>
               </select>
             </div>
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
             <button type="submit" class="boton btn-warning w-100">Activar Modo Registro para Asignar RFID</button>
           </form>
         </div>
@@ -220,6 +238,7 @@ $conn->close();
           <div id="estadoModulo" class="mb-3"><strong>Estado del Módulo:</strong> Consultando...</div>
           <form method="post" action="registro.php">
             <input type="hidden" name="action" value="salir_registro">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
             <button type="submit" class="boton btn-secondary w-100">Sacar ESP del Modo Registro</button>
           </form>
         </div>
@@ -258,6 +277,7 @@ $conn->close();
             <div class="mb-3"><label>Identificación</label><input type="text" name="identificacion" value="<?php echo $usuarioEdit['identificacion']; ?>" class="form-control" required></div>
             <div class="mb-3"><label>Rol</label><input type="text" name="rol" value="<?php echo $usuarioEdit['rol']; ?>" class="form-control" required></div>
             <div class="mb-3"><label>RFID</label><input type="text" name="rfid" value="<?php echo $usuarioEdit['rfid']; ?>" class="form-control"></div>
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
             <div class="d-flex gap-2">
               <button type="submit" name="action" value="Actualizar Usuario" class="boton btn-success">Actualizar</button>
               <button type="submit" name="action" value="Eliminar Usuario" class="boton btn-danger" onclick="return confirm('¿Seguro que desea eliminar este usuario?');">Eliminar</button>

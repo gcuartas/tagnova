@@ -80,10 +80,7 @@ REGRFID/
 
 2. Crea una base de datos y ejecuta el archivo SQL correspondiente.
 
-3. Configura tu archivo de conexión:
-   ```
-   /includes/config.php
-   ```
+3. Configura `DB_HOST`, `DB_NAME`, `DB_USER` y `DB_PASS` en el entorno que ejecuta PHP/Apache, o copia `/includes/secrets.example.php` como `/includes/secrets.php` y edítalo para tu entorno. `secrets.php` está excluido por `.gitignore`; no lo fuerces al repositorio. En XAMPP para Windows, reinicia Apache después de cambiar las variables de entorno. Para producción, usa un usuario de base de datos dedicado y evita `root`. `.env.example` solo es una referencia; PHP no carga ese archivo automáticamente.
 
 4. Configura el correo SMTP mediante las variables de entorno `TAGNOVA_SMTP_USERNAME` y `TAGNOVA_SMTP_PASSWORD` en el entorno que ejecuta PHP/Apache. En XAMPP para Windows, establece las variables en el entorno de Windows y reinicia Apache. No guardes las credenciales en archivos del proyecto.
 

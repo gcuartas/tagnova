@@ -16,6 +16,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $user = $stmt->fetch();
         
         if ($user && password_verify($password, $user['password'])) {
+            session_regenerate_id(true);
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['is_admin'] = $user['is_admin'];
             
@@ -31,7 +32,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } elseif (isset($_POST['register'])) {
         $nombres = trim($_POST['nombres']);
         $apellidos = trim($_POST['apellidos']);
-        $apellidos = trim($_POST['identificacion']);
+        $identificacion = trim($_POST['identificacion']);
         $email = trim($_POST['email']);
         $password = trim($_POST['password']);
         $confirmPassword = trim($_POST['confirmPassword']);
@@ -45,8 +46,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         
         if (empty($errors)) {
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-            $stmt = $pdo->prepare("INSERT INTO users (nombres, apellidos, identificacion, email, password) VALUES (?, ?, ?, ?)");
-            $stmt->execute([$nombres, $apellidos, $email, $hashedPassword]);
+            $stmt = $pdo->prepare("INSERT INTO users (nombres, apellidos, identificacion, email, password) VALUES (?, ?, ?, ?, ?)");
+            $stmt->execute([$nombres, $apellidos, $identificacion, $email, $hashedPassword]);
             header("Location: auth.php");
             exit();
         }
