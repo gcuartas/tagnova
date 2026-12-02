@@ -212,7 +212,7 @@ header {
   display: inline-block;
   color: #333;
   padding: 15px 30px;
-  border-radius: 8px;
+  border-radius: 10px;
   text-transform: uppercase;
   font-weight: bold;
   text-decoration: none;
@@ -241,8 +241,9 @@ header {
   background-image: var(--rfid-pattern-soft);
   background-size: 100px 125px;
   padding: 80px 20px;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  border: 1px solid rgba(7, 104, 159, 0.12);
+  box-shadow: 0 8px 28px rgba(7, 104, 159, 0.08);
 }
 
 #about-us h2 {
@@ -251,38 +252,44 @@ header {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2px 10px rgba(7, 104, 159, 0.15);
 }
 
 #about-us p.lead {
   font-size: 1.2rem;
+  font-weight: 300;
   line-height: 1.6;
   max-width: 800px;
   margin: 0 auto;
+  color: #3b4b59;
 }
 
 .card {
   background: white;
-  border-radius: 30px;
+  border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-  transition: transform 0.3s ease;
+  box-shadow: 0 10px 26px rgba(7, 104, 159, 0.3);
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
   height: 100%;
 }
 
 .card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-6px);
+  box-shadow: 0 16px 34px rgba(7, 104, 159, 0.4);
 }
 
 .card img {
   width: 100%;
-  height: 250px;
+  height: 240px;
   object-fit: cover;
-  border-bottom: 3px solid var(--accent-color);
+  border-bottom: 4px solid var(--accent-color);
 }
 
 .card-body h3 {
-  font-size: 1.7rem;
+  font-size: 1.65rem;
+  font-weight: 700;
   color: var(--primary-color);
 }
 
@@ -292,8 +299,9 @@ header {
   background-image: var(--rfid-pattern);
   background-size: 100px 125px;
   padding: 80px 20px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  border-radius: 16px;
+  border: 1px solid rgba(7, 104, 159, 0.15);
+  box-shadow: 0 8px 30px rgba(7, 104, 159, 0.3);
 }
 
 #featured-solutions h2 {
@@ -302,92 +310,120 @@ header {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  text-shadow: 1px 1px 8px rgba(0, 0, 0, 0.2);
+  text-shadow: 0 2px 10px rgba(7, 104, 159, 0.15);
 }
 
+/* Flipcards — Bug-free 3D & Vivid Contrast */
 .solution-flipcard {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 10px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-  min-height: 300px;
-  perspective: 1000px;
+  background: transparent;
+  border-radius: 18px;
+  min-height: 320px;
+  height: 100%;
+  perspective: 1200px;
   cursor: pointer;
   position: relative;
-  transition: transform 0.6s;
 }
 
 .solution-flipcard-inner {
-  position: absolute;
+  position: relative;
   width: 100%;
   height: 100%;
+  min-height: 320px;
   text-align: center;
-  transition: transform 0.6s;
+  transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
   transform-style: preserve-3d;
 }
 
-.solution-flipcard:hover .solution-flipcard-inner {
+.solution-flipcard:hover .solution-flipcard-inner,
+.solution-flipcard:focus-within .solution-flipcard-inner {
   transform: rotateY(180deg);
 }
 
 .solution-flipcard-front,
 .solution-flipcard-back {
   position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  border-radius: 10px;
+  border-radius: 18px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 20px;
+  padding: 1.75rem 1.5rem;
+  box-shadow: 0 10px 26px rgba(7, 104, 159, 0.14);
 }
 
 .solution-flipcard-front {
-  background-color: #fff;
+  background: linear-gradient(180deg, #ffffff 0%, #f4faff 100%);
+  border: 2px solid rgba(7, 104, 159, 0.16);
+  border-top: 5px solid var(--primary-color);
   color: #333;
 }
 
 .solution-flipcard-front h3 {
-  font-size: 1.4rem;
+  font-size: 1.45rem;
+  font-weight: 700;
   color: var(--primary-color);
-  margin-bottom: 5px;
+  margin-bottom: 0.75rem;
 }
 
-.solution-flipcard-front p,
-.solution-flipcard-back p {
+.solution-flipcard-front p {
   font-size: 1rem;
-  color: #555;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  text-align: center;
-  max-height: 100%;
-  overflow-y: auto;
+  color: #4a5568;
+  line-height: 1.55;
+  margin: 0;
 }
 
 .solution-flipcard-back {
-  background: #fff;
+  background: linear-gradient(135deg, #07649a 0%, #1872aa 100%);
+  border: 2px solid rgba(7, 104, 159, 0.16);
+  border-top: 5px solid var(--accent-color);
+  color: #ffffff;
   transform: rotateY(180deg);
 }
 
+.solution-flipcard-back h3 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--accent-color);
+  margin-bottom: 0.65rem;
+}
+
+.solution-flipcard-back p {
+  font-size: 0.98rem;
+  color: rgba(255, 255, 255, 0.95);
+  line-height: 1.55;
+  margin: 0;
+  font-weight: 700;
+}
+
 .fcb-button {
-  margin-top: 15px;
-  padding: 10px 20px;
-  background-color: var(--primary-color);
-  color: #fff;
+  margin-top: 1.15rem;
+  padding: 10px 22px;
+  background-color: var(--accent-color);
+  color: var(--primary-color);
   border: none;
-  border-radius: 5px;
+  border-radius: 8px;
   text-decoration: none;
-  font-weight: bold;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .fcb-button:hover {
-  background-color: var(--accent-color);
-  color: var(--primary-color);
+  background-color: #ffe44d;
+  color: #054a73;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
 }
 
 /* Footer */
@@ -395,8 +431,8 @@ footer {
   background: linear-gradient(135deg, var(--primary-color), #1c598e);
   color: white;
   text-align: center;
-  padding: 40px 20px;
-  height: 425px;
+  padding: 45px 20px 30px;
+  height: auto;
   border-top: 5px solid var(--accent-color);
   box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.2);
 }
@@ -420,21 +456,17 @@ footer a {
 
 footer a:hover {
   color: #f39c12;
-  transform: scale(1.1);
+  transform: scale(1.05);
 }
 
 .social-media {
+  display: inline-block;
   color: var(--accent-color);
   margin: 0 15px;
   font-size: 1rem;
   transition:
     color 0.3s,
     transform 0.3s;
-}
-
-.social-media:hover {
-  color: #f39c12;
-  transform: scale(1.005);
 }
 
 /* Animations */
@@ -506,8 +538,9 @@ footer a:hover {
     height: 200px;
   }
 
-  .solution-flipcard {
-    height: 280px;
+  .solution-flipcard,
+  .solution-flipcard-inner {
+    min-height: 300px;
   }
 }
 
@@ -521,8 +554,8 @@ footer a:hover {
   }
 
   .headerlogo {
-    width: 50px;
-    height: 50px;
+    width: 55px;
+    height: 55px;
   }
 
   #about-us h2,
