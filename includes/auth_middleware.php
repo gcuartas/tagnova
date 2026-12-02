@@ -11,8 +11,9 @@ require_once __DIR__ . '/config.php';
  * Redirige a login si no está autenticado
  */
 function require_login(): void {
-    session_start();
-    
+    if (session_status() === PHP_SESSION_NONE){
+        session_start();
+    }
     if (!isset($_SESSION['user_id'])) {
         header('Location: ../auth/auth.php');
         exit();

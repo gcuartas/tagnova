@@ -23,6 +23,9 @@ const char* password = WIFI_PASSWORD;
 const char* obtenerModoURL = OBTENER_MODO_URL;
 const char* controlAccesoURL = CONTROL_ACCESO_URL;
 
+// API Key for server authentication (loaded from secrets.h)
+const char* deviceApiKey = DEVICE_API_KEY;
+
 // Variables para el modo actual
 // Por defecto, la ESP32 opera en modo "validar"
 String modoActual = "validar";  // Default mode

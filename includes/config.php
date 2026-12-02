@@ -46,3 +46,4 @@ $options = [
 $pdo = new PDO($dsn, $user, $pass, $options);
 
 define('MODO_FILE_PATH', __DIR__ . '/modo.json');
+define('DEVICE_API_KEY', $databaseSettings['TAGNOVA_DEVICE_KEY']);
