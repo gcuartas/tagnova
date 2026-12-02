@@ -44,6 +44,8 @@ build/
 vendor/
 admin/modo.json
 assets/js/modo.json
+includes/modo.json
+includes/logs/
 
 # IDE & OS files
 .vscode/
