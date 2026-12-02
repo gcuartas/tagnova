@@ -67,10 +67,9 @@ void setup() {
 
 
 void loop() {
-  if (WiFi.status() != WL_CONNECTED &&
-      millis() - lastWiFiRetry >= wifiRetryInterval) {
-    lastWiFiRetry = millis();
-    connectToWiFi();
+  if (WiFi.status() == WL_CONNECTED && (millis() - lastModeCheck >= modeCheckInterval)) {
+    lastModeCheck = millis();
+    updateMode();
   }
 
   // Si la ESP32 está en modo registro, emitir un beep corto cada 2 segundos
@@ -209,6 +208,7 @@ void sendHTTP(String url, bool beepOnValidate) {
   if(WiFi.status() == WL_CONNECTED) {
     HTTPClient http;
     http.begin(url);
+    http.addHeader("X-API-KEY", deviceApiKey);
     int httpCode = http.GET();
     if(httpCode > 0) {
       String response = http.getString();
