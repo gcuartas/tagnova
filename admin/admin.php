@@ -2,12 +2,10 @@
 session_start();
 require_once '../includes/config.php';
 require_once '../includes/log_activity.php';
+require_once '../includes/auth_middleware.php';
 
-// Check if user is logged in and is admin
-if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
-    header("Location: auth.php");
-    exit();
-}
+require_admin();
+require_login();
 
 // Generate CSRF token if not already set
 // CSRF is a security measure to prevent unauthorized actions on behalf of the user. It ensures that the request is coming from the authenticated user and not from a malicious source.

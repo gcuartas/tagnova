@@ -4,12 +4,10 @@
 session_start();
 require_once '../includes/config.php';
 require_once '../includes/log_activity.php';
+require_once '../includes/auth_middleware.php';
 
-// Check if the user is logged in and is an admin
-if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
-    header("Location: ../auth/auth.php");
-    exit();
-}
+require_admin();
+require_login();
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -20,18 +18,7 @@ $processed = false; // Indica si se procesó alguna acción POST
 
 // Procesar envíos de formularios (POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $submittedToken = $_POST['csrf_token'] ?? null;
-  $sessionToken = $_SESSION['csrf_token'] ?? null;
-
-  if (
-    !is_string($submittedToken) ||
-    !is_string($sessionToken) ||
-    $sessionToken === '' ||
-    !hash_equals($sessionToken, $submittedToken)
-    ) {
-    http_response_code(403);
-    exit('Solicitud no válida.');
-  }
+    require_csrf_token();
     if (isset($_POST['action'])) {
 
         // 1. Registrar Nuevo Usuario

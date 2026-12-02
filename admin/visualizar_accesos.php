@@ -4,12 +4,10 @@
 session_start();
 require_once '../includes/config.php';
 require_once '../includes/log_activity.php';
+require_once '../includes/auth_middleware.php';
 
-// Check if the user is logged in and is an admin
-if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
-    header("Location: ../auth/auth.php");
-    exit();
-}
+require_admin();
+require_login();
 
 // Obtener parámetros GET para búsqueda, ordenamiento y filtro por fecha
 $search = isset($_GET['search']) ? trim($_GET['search']) : '';

@@ -1,12 +1,10 @@
 <?php
 session_start();
 require_once '../includes/config.php';
+require_once '../includes/auth_middleware.php';
 
-// Check if the user is logged in and is an admin
-if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
-    header("Location: ../auth/auth.php");
-    exit();
-}
+require_admin();
+require_login();
 
 // Fetch stats from the database
 $totaluser_count = $pdo->query("SELECT COUNT(*) AS total_user_count FROM users")->fetch(PDO::FETCH_ASSOC)['total_user_count'];

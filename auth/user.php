@@ -17,6 +17,9 @@ $user = $stmt->fetch();
 
 // Handle form submission for updating user info
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+require_csrf_token();
+
     $new_email = $_POST['email'];
     $new_password = $_POST['password'];
     $new_rol = $_POST['rol'];

@@ -10,6 +10,7 @@ if (!isset($_SESSION['reset_user_id'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf_token();
     $password = $_POST['password'] ?? '';
     $confirm = $_POST['confirm'] ?? '';
 
