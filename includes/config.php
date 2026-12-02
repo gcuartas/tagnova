@@ -1,5 +1,5 @@
 <?php
-$requiredSettings = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASS'];
+$requiredSettings = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASS', 'TAGNOVA_DEVICE_KEY'];
 $databaseSettings = [];
 $localSettingsPath = __DIR__ . DIRECTORY_SEPARATOR . 'secrets.php';
 $localSettings = [];
