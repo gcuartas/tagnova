@@ -35,8 +35,6 @@ $user = $databaseSettings['DB_USER'];
 $pass = $databaseSettings['DB_PASS'];
 $charset = 'utf8mb4';
 
-$conn = new mysqli($host, $user, $pass, $db);
-$conn->set_charset($charset);
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
 $options = [
