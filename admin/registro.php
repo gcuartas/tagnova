@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             // Activar modo "registro" para que la ESP32 asocie el RFID al nuevo usuario.
             $modoData = array("modo" => "registro", "user_id" => $newUserId);
-            file_put_contents("modo.json", json_encode($modoData));
+            file_put_contents(MODO_FILE_PATH, json_encode($modoData));
             $message = "Usuario registrado correctamente. ESP en modo registro para asignar el RFID al usuario ID $newUserId.";
             $processed = true;
         }
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $user_id = intval($_POST['user_id']);
             if ($user_id > 0) {
                 $modoData = array("modo" => "registro", "user_id" => $user_id);
-                if (file_put_contents("modo.json", json_encode($modoData))) {
+                if (file_put_contents(MODO_FILE_PATH, json_encode($modoData))) {
                     $message = "Modo registro activado para el usuario ID $user_id. Acerque un tag al módulo RFID para asignarlo.";
                 } else {
                     $message = "Error al activar modo registro.";
@@ -107,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // 5. Sacar manualmente la ESP del modo registro (poner en modo validación)
         elseif ($_POST['action'] == 'salir_registro') {
             $modoData = array("modo" => "validar");
-            if (file_put_contents("modo.json", json_encode($modoData))) {
+            if (file_put_contents(MODO_FILE_PATH, json_encode($modoData))) {
                 $message = "Modo registro desactivado. ESP en modo validación.";
             } else {
                 $message = "Error al cambiar el modo del módulo.";

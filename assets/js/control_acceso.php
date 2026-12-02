@@ -7,7 +7,7 @@ if ($accion == "registro_tag") {
     // Asignar el RFID al usuario pendiente (modo registro)
     if (isset($_GET['rfid'])) {
         $rfid = $_GET['rfid'];
-        $modoFile = "modo.json";
+        $modoFile = MODO_FILE_PATH;
         if (file_exists($modoFile)) {
             $data = json_decode(file_get_contents($modoFile), true);
             if (isset($data['modo']) && $data['modo'] == "registro" && isset($data['user_id'])) {

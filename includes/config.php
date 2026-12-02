@@ -44,3 +44,5 @@ $options = [
 ];
 
 $pdo = new PDO($dsn, $user, $pass, $options);
+
+define('MODO_FILE_PATH', __DIR__ . '/modo.json');
