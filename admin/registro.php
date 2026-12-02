@@ -1,13 +1,9 @@
 <?php
-// registro.php
-
-session_start();
 require_once '../includes/config.php';
 require_once '../includes/log_activity.php';
 require_once '../includes/auth_middleware.php';
 
 require_admin();
-require_login();
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -140,14 +136,9 @@ $usuarioEdit = null;
         $usuarioEdit = $stmt->fetch();
     }
 
-$sql = "SELECT id, nombres, apellidos, rfid FROM users ORDER BY id DESC";
 $stmt = $pdo->query("SELECT id, nombres, apellidos, rfid FROM users ORDER BY id DESC");
 $users = $stmt->fetchAll();
-if ($result && $result->num_rows > 0) {
-    while ($row = $result->fetch_assoc()) {
-        $users[] = $row;
-    }
-}
+
 ?>
 
 <!DOCTYPE html>

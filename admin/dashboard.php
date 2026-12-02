@@ -1,10 +1,8 @@
 <?php
-session_start();
 require_once '../includes/config.php';
 require_once '../includes/auth_middleware.php';
 
 require_admin();
-require_login();
 
 // Fetch stats from the database
 $totaluser_count = $pdo->query("SELECT COUNT(*) AS total_user_count FROM users")->fetch(PDO::FETCH_ASSOC)['total_user_count'];
