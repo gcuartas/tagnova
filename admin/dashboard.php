@@ -8,7 +8,6 @@ require_admin();
 $totaluser_count = $pdo->query("SELECT COUNT(*) AS total_user_count FROM users")->fetch(PDO::FETCH_ASSOC)['total_user_count'];
 $total_users = $pdo->query("SELECT COUNT(*) AS total_users FROM users WHERE is_admin = 0")->fetch(PDO::FETCH_ASSOC)['total_users'];
 $total_admins = $pdo->query("SELECT COUNT(*) AS total_admins FROM users WHERE is_admin = 1")->fetch(PDO::FETCH_ASSOC)['total_admins'];
-$total_testimonials = $pdo->query("SELECT COUNT(*) AS total_testimonials FROM testimonials")->fetch(PDO::FETCH_ASSOC)['total_testimonials'];
 
 ?>
 <!DOCTYPE html>
@@ -75,13 +74,6 @@ $total_testimonials = $pdo->query("SELECT COUNT(*) AS total_testimonials FROM te
             <div class="stat-icon fs-2 text-success">🔑</div>
             <h6 class="mt-2 fw-semibold text-secondary">Administradores</h6>
             <p id="total-admins" class="fw-bold fs-4 text-dark counter"><?php echo $total_admins; ?></p>
-          </div>
-        </div>
-        <div class="col-12 col-sm-6">
-          <div class="stat-card p-3 text-center border rounded shadow-sm bg-light h-100 transition hover-shadow">
-            <div class="stat-icon fs-2 text-danger">💬</div>
-            <h6 class="mt-2 fw-semibold text-secondary">Testimonios</h6>
-            <p id="total-testimonials" class="fw-bold fs-4 text-dark counter"><?php echo $total_testimonials; ?></p>
           </div>
         </div>
       </div>
