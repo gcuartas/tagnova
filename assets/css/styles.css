@@ -1412,19 +1412,20 @@ footer a:hover {
 
 #contact {
   width: 100%;
-  padding: 95px 20px;
-  background: linear-gradient(135deg, #f8fbfe 0%, #ffffff 100%);
+  padding: 90px 20px;
+  background: linear-gradient(135deg, #e8f4fc 0%, #ffffff 100%);
   background-image: var(--rfid-pattern-soft);
   background-size: 110px 130px;
 }
 
 #contact > .container {
   background: #ffffff;
-  border-radius: 10px;
-  padding: 5rem;
+  border-radius: 14px;
+  padding: 4rem 3.5rem;
   border: 1px solid rgba(7, 104, 159, 0.14);
+  border-top: 5px solid var(--primary-color);
   box-shadow: 0 14px 36px rgba(7, 104, 159, 0.11);
-  height: 100%;
+  animation: fadeInUp 0.55s ease forwards;
 }
 
 .contact-editorial-left {
@@ -1439,7 +1440,7 @@ footer a:hover {
 }
 
 .contact-editorial-lead {
-  font-size: 1.18rem;
+  font-size: 1.15rem;
   color: #475569;
   line-height: 1.7;
 }
@@ -1456,11 +1457,23 @@ footer a:hover {
 }
 
 .contact-editorial-right {
-  padding-left: 2rem;
+  padding-left: 2.25rem;
+}
+
+.contact-channel-item {
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.contact-channel-item:hover {
+  background-color: #f8fbfe;
+  transform: translateX(3px);
 }
 
 .contact-channel-item:first-child {
   border-bottom: 1px solid rgba(7, 104, 159, 0.16);
+  border-radius: 10px 10px 0 0;
 }
 
 .channel-kicker {
@@ -1473,7 +1486,7 @@ footer a:hover {
 }
 
 .channel-link {
-  font-size: 1.75rem;
+  font-size: 1.7rem;
   font-weight: 700;
   color: var(--primary-color);
   text-decoration: none;
@@ -1487,6 +1500,10 @@ footer a:hover {
 }
 
 @media (max-width: 991px) {
+  #contact > .container {
+    padding: 3rem 2.25rem;
+  }
+
   .contact-editorial-left {
     border-right: none;
     border-bottom: 3px solid var(--accent-color);
@@ -1501,18 +1518,21 @@ footer a:hover {
 
 @media (max-width: 576px) {
   #contact {
-    padding: 65px 20px;
+    padding: 60px 15px;
+  }
+
+  #contact > .container {
+    padding: 2rem 1.35rem;
   }
 
   .contact-editorial-left h1 {
-    font-size: 2.4rem;
+    font-size: 2.35rem;
   }
 
   .channel-link {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
   }
 }
-
 
 /*---------------- AUTHORIZATION CSS ------------------*/
 
