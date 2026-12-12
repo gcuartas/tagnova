@@ -2598,22 +2598,67 @@ input:focus {
   }
 }
 
-/*---------------- ACTIVIDAD CSS ----------*/
+/*------------------ ACTIVITY LOG CSS -----------------*/
 
-.actividad-card {
-  border-left: 5px solid var(--primary-color);
-  background: white;
-  padding: 20px;
-  margin-bottom: 20px;
-  border-radius: 12px;
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
-  animation: fadeInUp 0.5s ease-out;
+.activity-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
 }
-.actividad-icono {
-  font-size: 1.4rem;
-  margin-right: 10px;
+
+.actividad-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.15rem;
+  border-radius: 10px;
+  background: #f8fbfe;
+  border: 1px solid rgba(7, 104, 159, 0.11);
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
-.actividad-fecha {
-  color: #666;
-  font-size: 0.9rem;
+
+.actividad-row:hover {
+  background: #ffffff;
+  transform: translateX(3px);
+  box-shadow: 0 4px 14px rgba(7, 104, 159, 0.08);
+}
+
+.actividad-icon-wrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.actividad-icon-wrap.is-info {
+  background: rgba(7, 104, 159, 0.12);
+  color: var(--primary-color);
+}
+
+.actividad-icon-wrap.is-success {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.actividad-icon-wrap.is-warning {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.actividad-icon-wrap.is-danger {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+@media (max-width: 767px) {
+  .actividad-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
 }
