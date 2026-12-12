@@ -1537,203 +1537,159 @@ footer a:hover {
 /*---------------- AUTHORIZATION CSS ------------------*/
 
 .authbody {
-  font-family: Arial, sans-serif;
-  background: linear-gradient(135deg, rgb(56, 174, 253), rgb(31, 98, 142));
-  background-size: 400% 400%;
-  animation: gradientAnimation 5s ease infinite;
-  display: flex;
-  justify-content: center;
+  background: linear-gradient(135deg, #e8f4fc 0%, #ffffff 100%);
+  background-image: var(--rfid-pattern-soft);
+  background-size: 110px 130px;
+}
+
+.auth-back-link {
+  position: fixed;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 10;
+  display: inline-flex;
   align-items: center;
-  min-height: 100vh;
-  margin: 0;
-}
-
-.back-glass {
-  background: var(--primary-color);
-  color: white;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 50px;
-  height: 50px;
-  text-decoration: none;
-  transition: all 0.3s ease;
-}
-
-.back-glass:hover {
-  background: var(--accent-color);
+  gap: 0.4rem;
   color: var(--primary-color);
-  transform: scale(1.2);
-}
-
-#back {
-  transform: rotate(180deg);
-  font-size: 1.5rem;
-}
-
-@keyframes gradientAnimation {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-#formTitle {
-  font-weight: bold;
-}
-
-.form-container {
-  background: rgba(255, 255, 255, 0.9);
-  padding: 2.5rem;
-  border-radius: 35px;
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5);
-  width: 100%;
-  max-width: 400px;
-  position: relative;
-  overflow: hidden;
-}
-
-.form-container h2 {
-  color: var(--primary-color);
-  margin-bottom: 20px;
-  text-align: center;
-  font-size: 2rem;
-  letter-spacing: 1px;
-}
-
-.form-wrapper {
-  position: relative;
-  transition: height 0.3s ease;
-  overflow: hidden;
-  padding: 15px;
-}
-
-@keyframes inputFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes inputFadeOut {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-}
-
-.form-login,
-.form-register {
-  position: absolute;
-  width: 100%;
-  top: 0;
-  left: 0;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.3s ease,
-    visibility 0.3s ease,
-    transform 0.3s ease;
-}
-
-.form-login.active,
-.form-register.active {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-  display: block;
-  animation: inputFadeIn 0.5s ease forwards;
-}
-
-.form-login.inactive,
-.form-register.inactive {
-  animation: inputFadeOut 0.5s ease forwards;
-}
-
-.form-container input[type="text"],
-.form-container input[type="email"],
-.form-container input[type="password"] {
-  width: 100%;
-  padding: 12px;
-  margin: 10px 0;
-  border: 1px solid #ddd;
-  border-radius: 15px;
-  font-size: 1rem;
-  box-sizing: border-box;
-  transition:
-    border 0.3s,
-    transform 0.3s,
-    box-shadow 0.3s;
-}
-
-.form-container input:focus {
-  border-color: var(--primary-color);
-  outline: none;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-}
-
-.form-container .error {
-  color: #e74c3c;
+  font-weight: 700;
   font-size: 0.9rem;
-  text-align: center;
-  margin: 5px 0;
+  text-decoration: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(7, 104, 159, 0.16);
+  box-shadow: 0 4px 12px rgba(7, 104, 159, 0.08);
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.buttoncontainer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.auth-back-link:hover {
+  background: #ffffff;
+  color: #044a73;
+  transform: translateX(-2px);
+}
+
+.auth-card {
   width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid rgba(7, 104, 159, 0.16);
+  border-top: 5px solid var(--primary-color);
+  box-shadow: 0 16px 40px rgba(7, 104, 159, 0.12);
+  padding: 2rem 2.25rem;
+  transition: max-width 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
-.form-container button {
-  width: 70%;
-  padding: 12px;
-  margin-top: 15px;
-  background: var(--primary-color);
-  color: white;
+.auth-card.is-register {
+  max-width: 600px;
+}
+
+.auth-form-wrapper {
+  overflow: hidden;
+  transition: height 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.auth-pane {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.auth-pane.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.auth-logo {
+  height: 44px;
+  width: auto;
+}
+
+.auth-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.auth-subtitle {
+  font-size: 0.94rem;
+  color: #64748b;
+}
+
+/* Switcher Login / Registro */
+.auth-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f1f8fd;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(7, 104, 159, 0.12);
+}
+
+.auth-tab {
   border: none;
-  border-radius: 5px;
-  font-weight: bold;
+  background: transparent;
+  padding: 0.55rem 0.75rem;
+  border-radius: 7px;
+  font-family: "Exo 2", sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #64748b;
   cursor: pointer;
-  font-size: 1rem;
-  transition:
-    background 0.3s,
-    transform 0.3s;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.form-container button:hover {
-  background: var(--accent-color);
-  box-shadow: 0px 4px 5px rgb(0, 0, 0, 0.4);
+.auth-tab.active {
+  background: #ffffff;
   color: var(--primary-color);
-  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(7, 104, 159, 0.12);
 }
 
-.form-container .link {
-  display: block;
-  text-align: center;
-  margin-top: 15px;
+/* Inputs y etiquetas */
+.auth-card .form-label {
+  font-size: 0.9rem;
+  font-weight: 600;
   color: var(--primary-color);
+  margin-bottom: 0.35rem;
+}
+
+.auth-card .form-control {
+  padding: 0.68rem 0.9rem;
+  border: 1px solid rgba(7, 104, 159, 0.22);
+  border-radius: 8px;
+  font-family: "Exo 2", sans-serif;
   font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-card .form-control:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(7, 104, 159, 0.14);
+  outline: none;
+}
+
+.auth-forgot-link {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--primary-color);
   text-decoration: none;
 }
 
-.form-container .link:hover {
+.auth-forgot-link:hover {
   text-decoration: underline;
+}
+
+.auth-field-error {
+  color: #dc2626;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-top: 0.3rem;
+}
+
+@media (max-width: 576px) {
+  .auth-card {
+    padding: 2rem 1.4rem;
+  }
 }
 
 /*---------- DASHBOARD CSS ------------*/
