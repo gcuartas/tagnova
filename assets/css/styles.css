@@ -2116,314 +2116,127 @@ footer a:hover {
   }
 }
 
-/*------------ REGISTRO CSS -----------------*/
+/* Formularios y estado ESP32 en Registro RFID */
+.admin-form .form-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  margin-bottom: 0.35rem;
+}
 
-/* General Body Styling */
-
-.register-body {
-  background: linear-gradient(135deg, #d1e8ff 0%, #ffffff 100%);
-  background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="125" %3E%3Crect x="10" y="10" width="80" height="105" rx="12" ry="12" fill="url(%23grad1)" transform="rotate(-10, 60, 60)" /%3E%3Ctext x="50%" y="50%" text-anchor="middle" fill="rgba(41, 128, 185, 0.35)" font-size="18" font-family="Arial" dy=".3em" transform="rotate(-10, 60, 60)"%3ERFID%3C/text%3E%3Cdefs%3E%3ClinearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%"%3E%3Cstop offset="0%" style="stop-color:rgba(41, 128, 185, 0.18);stop-opacity:1" /%3E%3Cstop offset="100%" style="stop-color:rgba(41, 128, 185, 0.10);stop-opacity:1" /%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E');
+.admin-form .form-control,
+.admin-form .form-select,
+#editarUsuarioSection .form-select {
+  padding: 0.62rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid rgba(7, 104, 159, 0.22);
   font-family: "Exo 2", sans-serif;
-  margin: 0;
+  font-size: 0.94rem;
 }
 
-/* Container for Sections */
-.sections-container {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  margin: auto;
-  width: fit-content;
-}
-
-.section {
-  padding: 2%;
-  display: flex;
-  flex-direction: row;
-  gap: 20px;
-  width: 100%;
-  margin: auto;
-  width: fit-content;
-}
-
-/* Module Section */
-.module {
-  background: var(--light-bg);
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: var(--shadow-light);
-  text-align: center;
-}
-
-.module #estadoModulo {
-  font-size: 1.2rem;
-  color: var(--primary-color);
-  margin-bottom: 15px;
-}
-
-.module form {
-  display: inline-block;
-}
-
-.module input[type="submit"] {
-  display: flex;
-  justify-content: center;
-  padding: 12px 24px;
-  background-color: var(--primary-color);
-  color: var(--light-bg);
-  border: none;
-  border-radius: 6px;
-  text-transform: uppercase;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color 0.3s ease,
-    transform 0.3s ease;
-  text-decoration: none;
-  width: fit-content;
-  margin: auto;
-}
-
-.module input[type="submit"]:hover {
-  filter: brightness(100%);
-  transform: scale(1.03);
-  background-color: var(--accent-color);
-  color: var(--primary-color);
-}
-
-/* User Register Section */
-.user-register {
-  background: var(--light-bg);
-  padding: 20px;
-  border-radius: 30px;
-  box-shadow: var(--shadow-light);
-  width: fit-content;
-}
-
-.user-register h2 {
-  color: var(--primary-color);
-  font-size: 1.8rem;
-  margin-bottom: 20px;
-}
-
-.user-register label {
-  display: block;
-  font-weight: 600;
-  color: var(--primary-color);
-  margin-bottom: 5px;
-}
-
-.user-register input[type="text"] {
-  width: 95%;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 1rem;
-  margin-bottom: 15px;
-  transition: border-color 0.3s ease;
-}
-
-.user-register input[type="text"]:focus {
+.admin-form .form-control:focus,
+.admin-form .form-select:focus,
+#editarUsuarioSection .form-select:focus {
   border-color: var(--primary-color);
-  outline: none;
-  box-shadow: 0 0 5px rgba(41, 128, 185, 0.3);
+  box-shadow: 0 0 0 3px rgba(7, 104, 159, 0.14);
 }
 
-.user-register input[type="submit"] {
-  display: flex;
+.esp-status-card {
+  border-top-color: var(--accent-color);
+}
+
+.esp-live-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #059669;
+  background: #ecfdf5;
+  padding: 0.22rem 0.65rem;
+  border-radius: 99px;
+  border: 1px solid #a7f3d0;
+}
+
+.esp-live-dot::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.esp-status-box {
+  padding: 0.95rem 1.1rem;
+  border-radius: 10px;
+  background: #f1f5f9;
+  border-left: 4px solid #64748b;
+  font-size: 0.93rem;
+  color: #334155;
+}
+
+.esp-status-box.is-validate {
+  background: #f0fdf4;
+  border-left-color: #16a34a;
+  color: #166534;
+}
+
+.esp-status-box.is-register {
+  background: #fffbeb;
+  border-left-color: #f59e0b;
+  color: #92400e;
+}
+
+.boton-gold {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  padding: 12px 24px;
-  background-color: var(--primary-color);
-  color: var(--light-bg);
-  border: none;
-  border-radius: 6px;
+  gap: 6px;
+  padding: 11px 22px;
+  font-family: "Exo 2", sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
   text-transform: uppercase;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color 0.3s ease,
-    transform 0.3s ease;
-  text-decoration: none;
-  width: fit-content;
-  margin: auto;
-}
-
-.user-register input[type="submit"]:hover {
-  filter: brightness(100%);
-  transform: scale(1.03);
-  background-color: var(--accent-color);
+  letter-spacing: 0.5px;
   color: var(--primary-color);
-}
-
-.backgroundyes {
-  background-color: rgba(175, 175, 175, 0.498);
-  border-radius: 30px;
-  padding: 20px;
-}
-
-/* Assign RFID Section */
-
-.assign-module {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.assign-rfid {
-  background: var(--light-bg);
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: var(--shadow-light);
-  height: fit-content;
-  width: fit-content;
-}
-
-.assign-rfid h2 {
-  color: var(--primary-color);
-  font-size: 1.8rem;
-  margin-bottom: 20px;
-}
-
-.assign-rfid p {
-  font-size: 1.1rem;
-  color: #555;
-  margin-bottom: 20px;
-}
-
-.assign-rfid label {
-  display: block;
-  font-weight: 600;
-  color: var(--primary-color);
-  margin-bottom: 5px;
-}
-
-.assign-rfid select {
-  width: 95%;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 1rem;
-  margin-bottom: 15px;
-  transition: border-color 0.3s ease;
-}
-
-.assign-rfid select:focus {
-  border-color: var(--primary-color);
-  outline: none;
-  box-shadow: 0 0 5px rgba(41, 128, 185, 0.3);
-}
-
-.assign-rfid input[type="submit"] {
-  display: flex;
-  justify-content: center;
-  padding: 12px 24px;
-  background-color: var(--primary-color);
-  color: var(--light-bg);
-  border: none;
-  border-radius: 6px;
-  text-transform: uppercase;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color 0.3s ease,
-    transform 0.3s ease;
-  text-decoration: none;
-  margin: auto;
-}
-
-.assign-rfid input[type="submit"]:hover {
-  filter: brightness(100%);
-  transform: scale(1.03);
-  background-color: var(--accent-color);
-  color: var(--primary-color);
-}
-
-/* Search, Edit, and Delete Section */
-.search-delete-edit {
-  background: var(--light-bg);
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: var(--shadow-light);
-  width: fit-content;
-}
-
-.search-delete-edit h2 {
-  color: var(--primary-color);
-  font-size: 1.8rem;
-  margin-bottom: 20px;
-}
-
-.search-delete-edit p {
-  font-size: 1.1rem;
-  color: #555;
-  margin-bottom: 20px;
-}
-
-.search-delete-edit label {
-  display: block;
-  font-weight: 600;
-  color: var(--primary-color);
-  margin-bottom: 5px;
-}
-
-.search-delete-edit input[type="text"],
-.search-delete-edit select {
-  width: 95%;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 1rem;
-  margin-bottom: 15px;
-  transition: border-color 0.3s ease;
-}
-
-.search-delete-edit input[type="text"]:focus,
-.search-delete-edit select:focus {
-  border-color: var(--primary-color);
-  outline: none;
-  box-shadow: 0 0 5px rgba(41, 128, 185, 0.3);
-}
-
-.search-delete-edit input[type="submit"] {
-  background: var(--primary-color);
-  color: white;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition:
-    background 0.3s ease,
-    transform 0.3s ease;
-  margin-right: 10px;
-}
-
-.search-delete-edit input[type="submit"]:hover {
   background: var(--accent-color);
-  color: var(--primary-color);
-  transform: translateY(-2px);
-}
-
-.search-delete-edit input[type="submit"][value="eliminar_usuario"] {
-  background: #e74c3c;
-}
-
-.search-delete-edit input[type="submit"][value="eliminar_usuario"]:hover {
-  background: #c0392b;
-}
-
-/* Notice Styling */
-.notice {
-  font-size: 0.9rem;
-  color: #666;
-  text-align: center;
-  margin-top: 20px;
-  padding: 10px;
-  background: var(--dark-bg);
+  border: 2px solid var(--accent-color);
   border-radius: 8px;
-  box-shadow: var(--shadow-light);
-  grid-column: 1 / -1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.boton-gold:hover {
+  background: #f5cb00;
+  border-color: #f5cb00;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(255, 215, 0, 0.35);
+}
+
+.btn-outline-tagnova {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0.6rem 1rem;
+  font-family: "Exo 2", sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--primary-color);
+  background: #ffffff;
+  border: 1.5px solid var(--primary-color);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-outline-tagnova:hover {
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+.edit-user-box {
+  border-top: 1px dashed rgba(7, 104, 159, 0.25);
 }
 
 /*--------- ACCESSES CSS -------------*/
