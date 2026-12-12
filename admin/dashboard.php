@@ -380,7 +380,7 @@ try {
   </main>
 
   <footer class="text-center py-3">
-    <small class="text-muted">&copy; 2024 TagNova · Panel Administrativo</small>
+    <small class="text">&copy; 2024 TagNova · Dashboard</small>
   </footer>
 
   <!-- Chart JS -->
