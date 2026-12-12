@@ -43,8 +43,7 @@ REGRFID/
 │   ├── index.html
 │   ├── about.html
 │   ├── services.html
-│   ├── contact.html
-│   └── testimonials.php
+│   └── contact.html
 │
 │
 │
