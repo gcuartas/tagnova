@@ -1905,11 +1905,89 @@ footer a:hover {
   font-size: 0.92rem;
 }
 
-.admin-search-box .form-control:focus {
+.admin-search-box .form-control,
+.admin-form .admin-search-box .form-control {
+  padding: 0.62rem 0.9rem 0.62rem 2.35rem;
+  border-radius: 8px;
+  border: 1px solid rgba(7, 104, 159, 0.22);
+  font-size: 0.94rem;
+}
+
+.admin-search-box .form-control:focus,
+.admin-form .admin-search-box .form-control:focus {
   border-color: var(--primary-color);
   box-shadow: 0 0 0 3px rgba(7, 104, 159, 0.14);
 }
 
+/* Calendario Flatpickr en español con paleta TagNova */
+.date-input-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.date-input-wrap .form-control,
+.admin-form .date-input-wrap .form-control {
+  width: 100%;
+  background-color: #ffffff !important;
+  cursor: pointer;
+  padding: 0.62rem 2.4rem 0.62rem 0.9rem;
+}
+
+.date-input-wrap i {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--primary-color);
+  font-size: 1rem;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.flatpickr-calendar {
+  font-family: "Exo 2", sans-serif !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(7, 104, 159, 0.18) !important;
+  box-shadow: 0 14px 32px rgba(7, 104, 159, 0.18) !important;
+  padding: 8px !important;
+  z-index: 1060 !important;
+}
+
+.flatpickr-months {
+  padding-bottom: 6px;
+}
+
+.flatpickr-current-month {
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  color: var(--primary-color) !important;
+}
+
+.flatpickr-weekday {
+  color: #64748b !important;
+  font-weight: 700 !important;
+}
+
+.flatpickr-day {
+  border-radius: 8px !important;
+  font-weight: 600;
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover {
+  background: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  color: #ffffff !important;
+}
+
+.flatpickr-day.today {
+  border: 2px solid var(--accent-color) !important;
+}
+
+.flatpickr-day:hover {
+  background: #eef6fc !important;
+  border-color: #eef6fc !important;
+}
 /* Tabla limpia */
 .custom-table thead th {
   background-color: #f1f8fd;
@@ -2139,212 +2217,26 @@ footer a:hover {
   border-top: 1px dashed rgba(7, 104, 159, 0.25);
 }
 
-/*--------- ACCESSES CSS -------------*/
-
-/* General Body Styling */
-.accessbody {
-  background: linear-gradient(135deg, #d1e8ff 0%, #ffffff 100%);
-  background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="125" %3E%3Crect x="10" y="10" width="80" height="105" rx="12" ry="12" fill="url(%23grad1)" transform="rotate(-10, 60, 60)" /%3E%3Ctext x="50%" y="50%" text-anchor="middle" fill="rgba(41, 128, 185, 0.35)" font-size="18" font-family="Arial" dy=".3em" transform="rotate(-10, 60, 60)"%3ERFID%3C/text%3E%3Cdefs%3E%3ClinearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%"%3E%3Cstop offset="0%" style="stop-color:rgba(41, 128, 185, 0.18);stop-opacity:1" /%3E%3Cstop offset="100%" style="stop-color:rgba(41, 128, 185, 0.10);stop-opacity:1" /%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E');
-  font-family: "Exo 2", sans-serif;
-  margin: 0;
-}
-
-.containertable {
-  align-items: center;
-  padding: 1rem;
-  margin: 2rem;
-  background-color: var(--dark-bg);
-  border: var(--primary-color) 2px solid;
-  border-radius: 20px;
-  height: 100%;
-  max-height: 1300px;
-  overflow-y: auto;
-  animation: fadeIn 0.8s ease;
-}
-
-.tabs-container {
-  background-color: var(--light-bg);
-  padding: 1.2rem;
-  border-radius: 1rem;
-  box-shadow: var(--shadow-light);
-  margin-bottom: 1.5rem;
-}
-
-.custom-tabs {
-  display: flex;
-  border-bottom: 2px solid var(--accent-color);
-  gap: 0.5rem;
-  padding-bottom: 0.5rem;
-}
-
-.custom-tabs .nav-link {
-  background: var(--primary-color);
-  padding: 0.6rem 1.4rem;
-  font-weight: 500;
-}
-
-.custom-tabs .nav-link:hover {
-  background-color: var(--primary-color);
-  border-color: var(--primary-color);
-}
-
-.custom-tabs .nav-link.active {
-  background-color: var(--primary-color);
-  color: var(--accent-color);
-  border-color: var(--primary-color);
-  font-weight: 600;
-  position: relative;
-  z-index: 1;
-}
-
-/* Search and Filter Form */
-.search-filter-form {
-  background-color: var(--light-bg);
-  padding: 10px;
-  border-radius: 20px;
-  box-shadow: var(--shadow-light);
-  margin: auto;
-  gap: 10px;
-}
-
-.search-filter-form label {
-  font-weight: 600;
-  color: var(--primary-color);
-  margin-right: 10px;
-}
-
-.search-filter-form input[type="text"],
-.search-filter-form input[type="date"] {
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 1rem;
-  transition: border-color 0.3s ease;
-}
-
-.search-filter-form input[type="text"]:focus,
-.search-filter-form input[type="date"]:focus {
-  border-color: var(--primary-color);
-  outline: none;
-  box-shadow: 0 0 5px rgba(41, 128, 185, 0.3);
-}
-
-.search-filter-form input[type="submit"],
-.search-filter-form button {
-  background: var(--primary-color);
-  color: white;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition:
-    background 0.3s ease,
-    transform 0.3s ease;
-}
-
-.search-filter-form input[type="submit"]:hover,
-.search-filter-form button:hover {
-  background: var(--accent-color);
-  color: var(--primary-color);
-  transform: translateY(-2px);
-}
-
-/* Main Content Layout */
-.main-content {
-  display: flex;
-  gap: 20px;
-  margin-top: 20px;
-}
-
-.custom-table-access {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  margin: 30px 0;
+.filter-bar {
+  background: #f8fbfe;
+  padding: 1.15rem 1.25rem;
   border-radius: 12px;
-  overflow: hidden;
-  background: var(--light-bg);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(7, 104, 159, 0.12);
 }
 
-.custom-table-access thead {
-  background-color: var(--primary-color);
+.table-sort-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--primary-color);
+  text-decoration: none;
+  transition: color 0.15s ease;
 }
 
-.custom-table-access th {
-  padding: 18px 14px;
-  color: #fff;
-  font-family: "Exo 2", sans-serif;
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  text-align: center;
-  border-right: 1px solid rgba(255, 255, 255, 0.2);
+.table-sort-link:hover {
+  color: #044a73;
+  text-decoration: underline;
 }
 
-.custom-table-access th:last-child {
-  border-right: none;
-}
-
-.custom-table-access td {
-  padding: 16px 12px;
-  font-size: 0.95rem;
-  color: #444;
-  text-align: center;
-  background: #fff;
-  border-bottom: 1px solid #eee;
-  transition: background-color 0.3s ease;
-}
-
-.custom-table-access tbody tr:nth-child(even) td {
-  background: #f7fbff;
-}
-
-.custom-table-access tbody tr:hover td {
-  background-color: #e7f4ff;
-  box-shadow: inset 0 0 10px rgba(41, 128, 185, 0.1);
-}
-
-.custom-table-access tbody tr {
-  animation: fadeIn 0.3s ease-in-out;
-}
-
-.carousel-item {
-  padding: 2.5rem 0;
-}
-
-.chart-wrapper {
-  width: 100%;
-  height: 100%;
-  max-height: 300px;
-  max-width: 700px;
-  margin: 0 auto;
-}
-
-.carousel-indicators [data-bs-target] {
-  background-color: var(--primary-color);
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Responsive tweaks */
-@media (max-width: 768px) {
-  .custom-table-access th,
-  .custom-table-access td {
-    padding: 12px 8px;
-    font-size: 0.85rem;
-  }
-}
 
 /*--------- USER CSS ---------*/
 
