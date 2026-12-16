@@ -1,6 +1,10 @@
 <?php
 session_start();
-require '../includes/config.php';
+require_once '../includes/config.php';
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 
 $token = $_GET['token'] ?? null;
 $valid = false;
@@ -13,6 +17,7 @@ if ($token) {
 
     if ($user && strtotime($user['reset_token_expiration']) > time()) {
         $_SESSION['reset_user_id'] = $user['id'];
+        $_SESSION['reset_token_value'] = $token;
         $valid = true;
     } else {
         $_SESSION['flash_message'] = "El enlace de recuperación es inválido o ha expirado.";
@@ -21,7 +26,6 @@ if ($token) {
     $_SESSION['flash_message'] = "Token de recuperación no proporcionado.";
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -29,11 +33,8 @@ if ($token) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Restablecer Contraseña - TagNova</title>
-  <!-- Bootstrap CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
@@ -48,7 +49,6 @@ if ($token) {
 
   <main class="container d-flex justify-content-center">
     <div class="auth-card">
-      <!-- Cabecera de marca -->
       <div class="text-center mb-4">
         <a href="../pages/index.html" class="d-inline-block mb-2">
           <img src="../assets/images/logo-blue.svg" onerror="this.src='../assets/images/logo.svg'; this.style.background='#07689F'; this.style.padding='7px 13px'; this.style.borderRadius='10px';" alt="Logo TagNova" class="auth-logo">
@@ -68,6 +68,9 @@ if ($token) {
 
       <?php if ($valid): ?>
         <form action="update_password.php" method="POST">
+          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+          <input type="hidden" name="token" value="<?= htmlspecialchars($token, ENT_QUOTES, 'UTF-8') ?>">
+
           <div class="mb-3">
             <label for="password" class="form-label">Nueva contraseña</label>
             <input type="password" name="password" id="password" class="form-control" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required minlength="6">
