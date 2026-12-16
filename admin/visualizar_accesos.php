@@ -1,374 +1,293 @@
 <?php
-session_start();
-// visualizar_accesos.php
-
-// Conexión a la base de datos
 require_once '../includes/config.php';
+require_once '../includes/log_activity.php';
+require_once '../includes/auth_middleware.php';
 
-if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
-    header("Location: ../auth/auth.php");
-    exit();
+date_default_timezone_set('America/Bogota');
+require_admin();
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
 // Obtener parámetros GET para búsqueda, ordenamiento y filtro por fecha
-$search = isset($_GET['search']) ? $conn->real_escape_string($_GET['search']) : '';
-$order = isset($_GET['order']) ? $conn->real_escape_string($_GET['order']) : 'hora_acceso';
-$dir = isset($_GET['dir']) ? strtoupper($conn->real_escape_string($_GET['dir'])) : 'DESC';
+$search = isset($_GET['search']) ? trim($_GET['search']) : '';
+$allowedOrders = ['hora_acceso', 'nombres', 'apellidos', 'identificacion', 'rol'];
+$order = isset($_GET['order']) && in_array($_GET['order'], $allowedOrders) ? $_GET['order'] : 'hora_acceso';
+$dir = isset($_GET['dir']) && strtoupper($_GET['dir']) === 'ASC' ? 'ASC' : 'DESC';
+$start_date = isset($_GET['start_date']) ? trim($_GET['start_date']) : '';
+$end_date = isset($_GET['end_date']) ? trim($_GET['end_date']) : '';
 
-$start_date = isset($_GET['start_date']) ? $conn->real_escape_string($_GET['start_date']) : '';
-$end_date = isset($_GET['end_date']) ? $conn->real_escape_string($_GET['end_date']) : '';
+// Construir consulta base (ajustando filtro de fecha local Colombia UTC-5 a UTC de BD)
+$sql = "SELECT id, user_id, nombres, apellidos, identificacion, rol, hora_acceso FROM accesos WHERE 1=1";
+$params = [];
 
-// Sólo se permiten ciertos campos para el ordenamiento
-$allowedColumns = array('user_id', 'nombres', 'apellidos', 'identificacion', 'rol', 'hora_acceso');
-if (!in_array($order, $allowedColumns)) {
-  $order = 'hora_acceso';
-}
-if ($dir != 'ASC' && $dir != 'DESC') {
-  $dir = 'DESC';
-}
-
-// Construir la consulta SQL utilizando un arreglo de condiciones
-$conditions = array();
-
-if ($search != '') {
-  $conditions[] = "(nombres LIKE '%$search%' OR apellidos LIKE '%$search%' OR identificacion LIKE '%$search%' OR rol LIKE '%$search%')";
+if (!empty($search)) {
+    $sql .= " AND (nombres LIKE :search OR apellidos LIKE :search OR identificacion LIKE :search)";
+    $params[':search'] = "%$search%";
 }
 
 if (!empty($start_date)) {
-  // Se asume que se busca desde el inicio del día
-  $conditions[] = "hora_acceso >= '$start_date 00:00:00'";
+    $startUtc = (new DateTime($start_date . ' 00:00:00', new DateTimeZone('America/Bogota')))
+        ->setTimezone(new DateTimeZone('UTC'))
+        ->format('Y-m-d H:i:s');
+    $sql .= " AND hora_acceso >= :start_date";
+    $params[':start_date'] = $startUtc;
 }
 
 if (!empty($end_date)) {
-  // Se asume que se busca hasta el final del día
-  $conditions[] = "hora_acceso <= '$end_date 23:59:59'";
+    $endUtc = (new DateTime($end_date . ' 23:59:59', new DateTimeZone('America/Bogota')))
+        ->setTimezone(new DateTimeZone('UTC'))
+        ->format('Y-m-d H:i:s');
+    $sql .= " AND hora_acceso <= :end_date";
+    $params[':end_date'] = $endUtc;
 }
 
-$sql = "SELECT * FROM accesos";
-if (count($conditions) > 0) {
-  $sql .= " WHERE " . implode(" AND ", $conditions);
-}
 $sql .= " ORDER BY $order $dir";
 
-$result = $conn->query($sql);
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
+$accesos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+$total = count($accesos);
 
-$rolData = [];
-$fechaData = [];
-$usuarioData = [];
-$identificacionData = [];
+function formatLocalAccessTime(string $dbDateTime): array {
+    $dt = new DateTime($dbDateTime, new DateTimeZone('UTC'));
+    $dt->setTimezone(new DateTimeZone('America/Bogota'));
+    return [
+        'fecha' => $dt->format('d/m/Y'),
+        'hora'  => $dt->format('h:i:s A')
+    ];
+}
 
-if ($result && $result->num_rows > 0) {
-  // Reiniciar el puntero por si ya fue usado antes
-  $result->data_seek(0);
+function sortUrl(string $col, string $currentOrder, string $currentDir, string $search, string $start, string $end): string {
+    $nextDir = ($currentOrder === $col && $currentDir === 'ASC') ? 'DESC' : 'ASC';
+    return 'visualizar_accesos.php?' . http_build_query([
+        'search'     => $search,
+        'start_date' => $start,
+        'end_date'   => $end,
+        'order'      => $col,
+        'dir'        => $nextDir,
+    ]);
+}
 
-  while ($row = $result->fetch_assoc()) {
-    // Conteo por rol
-    $rol = $row['rol'];
-    if (!isset($rolData[$rol])) {
-      $rolData[$rol] = 0;
+function sortIcon(string $col, string $currentOrder, string $currentDir): string {
+    if ($currentOrder !== $col) {
+        return '<i class="bi bi-arrow-down-up ms-1 opacity-50"></i>';
     }
-    $rolData[$rol]++;
-
-    // Conteo por fecha (yyyy-mm-dd extraído de hora_acceso)
-    $fecha = substr($row['hora_acceso'], 0, 10);
-    if (!isset($fechaData[$fecha])) {
-      $fechaData[$fecha] = 0;
-    }
-    $fechaData[$fecha]++;
-
-    $usuario = $row['nombres'];
-    if (!isset($usuarioData[$usuario])) {
-      $usuarioData[$usuario] = 0;
-    }
-    $usuarioData[$usuario]++;
-    
-  }
-
-  // Volver a colocar el puntero al inicio para el renderizado de la tabla
-  $result->data_seek(0);
+    return $currentDir === 'ASC'
+        ? '<i class="bi bi-sort-up ms-1"></i>'
+        : '<i class="bi bi-sort-down ms-1"></i>';
 }
 ?>
-
-
-
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
-  <title>Visualización de Accesos</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;600&display=swap" rel="stylesheet" />
+  <title>Panel de Accesos - TagNova</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Flatpickr CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../assets/css/styles.css" />
 </head>
 
-<body class="accessbody">
+<body class="adminbody d-flex flex-column min-vh-100">
 
-  <!-- Navbar -->
-<header class="mb-4">
-  <nav class="navbar navbar-expand-lg navbar-dark bg-gradient px-3 mb-4" style="background: linear-gradient(to right, #1c699c, rgb(73, 181, 253));">
-    <div class="container-fluid">
-      <a class="navbar-brand d-flex align-items-center gap-2 headerlogo"> <img src="../assets/images/logo.svg" alt="Logo"/> Panel de Accesos</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navAccesos">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse justify-content-end" id="navAccesos">
-        <ul class="navbar-nav">
-          <li class="nav-item"><a href="dashboard.php" class="nav-link">Dashboard</a></li>
-          <li class="nav-item"><a href="admin.php" class="nav-link">Panel de Administrador</a></li>
-          <li class="nav-item"><a href="registro.php" class="nav-link">Panel de Registro</a></li>
-          <li class="nav-item"><a href="actividad.php" class="nav-link">Panel de Actividad</a></li>
-        </ul>
+  <!-- Navbar Admin -->
+  <header>
+    <nav class="navbar navbar-expand-xl admin-navbar">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="admin.php">
+          <img src="../assets/images/logo.svg" alt="Logo TagNova" class="headerlogo me-2" />
+          <span class="admin-badge-nav">Admin</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPanel"
+          aria-controls="navbarPanel" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarPanel">
+          <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-1">
+            <li class="nav-item"><a href="admin.php" class="nav-link">Usuarios</a></li>
+            <li class="nav-item"><a href="registro.php" class="nav-link">Registro RFID</a></li>
+            <li class="nav-item"><a href="dashboard.php" class="nav-link">Dashboard</a></li>
+            <li class="nav-item"><a href="visualizar_accesos.php" class="nav-link active">Accesos</a></li>
+            <li class="nav-item"><a href="actividad.php" class="nav-link">Actividad</a></li>
+            <li class="nav-item ms-xl-3 mt-2 mt-xl-0">
+              <form method="post" action="../auth/logout.php" class="m-0">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                <button type="submit" class="btn-logout">
+                  <i class="bi bi-box-arrow-right me-1"></i> Salir
+                </button>
+              </form>
+            </li>
+          </ul>
+        </div>
       </div>
-    </div>
-  </nav>
+    </nav>
   </header>
 
-
-  <div class="containertable mb-5">
-
-  <div class="tabs-container">
-  <ul class="nav nav-tabs custom-tabs" id="tabAccesos" role="tablist">
-    <li class="nav-item" role="presentation">
-      <button class="nav-link active" id="tabla-tab" data-bs-toggle="tab" data-bs-target="#tabla" type="button" role="tab" aria-controls="tabla" aria-selected="true">
-        📋 Tabla de Accesos
-      </button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" id="graficas-tab" data-bs-toggle="tab" data-bs-target="#graficas" type="button" role="tab" aria-controls="graficas" aria-selected="false">
-        📊 Gráficas
-      </button>
-    </li>
-  </ul>
-</div>
-
-<!-- Tab Content -->
-<div class="tab-content" id="tabAccesosContent">
-  <!-- Tabla Tab -->
-  <div class="tab-pane fade show active" id="tabla" role="tabpanel" aria-labelledby="tabla-tab">
-    <div class="table-responsive">
-       <!-- Filtros -->
-       <form method="get" action="visualizar_accesos.php" class="search-filter-form d-flex justify-content-center row g-3 mb-4">
-        <div class="col-md-4">
-          <label for="search" class="form-label">Buscar:</label>
-          <input type="text" id="search" name="search" class="form-control" value="<?php echo htmlspecialchars($search); ?>">
+  <main class="container py-4 py-md-5 flex-grow-1">
+    <div class="admin-panel">
+      <!-- Encabezado y exportación -->
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-3 mb-4 admin-panel-header">
+        <div>
+          <h1 class="admin-page-title mb-1">Historial de Accesos RFID</h1>
+          <p class="text-muted small mb-0">
+            Mostrando <strong><?= $total ?></strong> <?= $total === 1 ? 'registro encontrado' : 'registros encontrados' ?> · Hora local Colombia (COT)
+            <?php if (!empty($search) || !empty($start_date) || !empty($end_date)): ?>
+              <span class="badge bg-primary-subtle text-primary ms-1">Filtros activos</span>
+            <?php endif; ?>
+          </p>
         </div>
-        <div class="col-md-3">
-          <label for="start_date" class="form-label">Fecha inicio:</label>
-          <input type="date" id="start_date" name="start_date" class="form-control" value="<?php echo htmlspecialchars($start_date); ?>">
-        </div>
-        <div class="col-md-3">
-          <label for="end_date" class="form-label">Fecha fin:</label>
-          <input type="date" id="end_date" name="end_date" class="form-control" value="<?php echo htmlspecialchars($end_date); ?>">
-        </div>
-        <div class="col-md-2 d-flex justify-content-center gap-2">
-          <button type="submit" class="boton btn-primary h-100 w-100">Buscar</button>
-          <a href="visualizar_accesos.php" class="boton btn-primary h-100 w-100">Limpiar</a>
+
+        <a href="exportar_accesos.php<?= !empty($_SERVER['QUERY_STRING']) ? '?' . htmlspecialchars($_SERVER['QUERY_STRING'], ENT_QUOTES, 'UTF-8') : '' ?>" class="boton py-2 px-3">
+          <i class="bi bi-file-earmark-excel me-1"></i> Exportar a Excel
+        </a>
+      </div>
+
+      <!-- Formulario de filtros -->
+      <form method="GET" action="visualizar_accesos.php" class="admin-form filter-bar mb-4">
+        <input type="hidden" name="order" value="<?= htmlspecialchars($order) ?>">
+        <input type="hidden" name="dir" value="<?= htmlspecialchars($dir) ?>">
+
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-md-4">
+            <label for="search" class="form-label">Buscar usuario o documento</label>
+            <div class="admin-search-box w-100">
+              <i class="bi bi-search"></i>
+              <input type="text" id="search" name="search" class="form-control" value="<?= htmlspecialchars($search) ?>" placeholder="Nombres, apellidos o ID...">
+            </div>
+          </div>
+
+          <div class="col-6 col-md-3">
+            <label for="start_date" class="form-label">Desde</label>
+            <div class="date-input-wrap">
+              <input type="text" id="start_date" name="start_date" class="form-control flatpickr-es" value="<?= htmlspecialchars($start_date) ?>" placeholder="dd/mm/aaaa">
+              <i class="bi bi-calendar3"></i>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-3">
+            <label for="end_date" class="form-label">Hasta</label>
+            <div class="date-input-wrap">
+              <input type="text" id="end_date" name="end_date" class="form-control flatpickr-es" value="<?= htmlspecialchars($end_date) ?>" placeholder="dd/mm/aaaa">
+              <i class="bi bi-calendar3"></i>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-2 d-flex gap-2">
+            <button type="submit" class="boton py-2 px-3 flex-grow-1">
+              Filtrar
+            </button>
+            <?php if (!empty($search) || !empty($start_date) || !empty($end_date)): ?>
+              <a href="visualizar_accesos.php" class="btn-outline-tagnova px-3" title="Limpiar filtros">
+                <i class="bi bi-x-lg"></i>
+              </a>
+            <?php endif; ?>
+          </div>
         </div>
       </form>
-      
 
-      <!-- Tabla de Accesos -->
-      <table class="custom-table-access text-center align-middle">
+      <!-- Tabla de accesos -->
+      <div class="table-responsive">
+        <table class="table custom-table align-middle mb-0">
           <thead>
             <tr>
-              <?php
-              function sortLink($column, $label, $search, $start_date, $end_date, $order, $dir) {
-                $newDir = ($order === $column && $dir === 'ASC') ? 'DESC' : 'ASC';
-                $params = http_build_query([
-                  'search' => $search,
-                  'start_date' => $start_date,
-                  'end_date' => $end_date,
-                  'order' => $column,
-                  'dir' => $newDir
-                ]);
-                return "<a href=\"?{$params}\" class=\"text-white text-decoration-none\">{$label}</a>";
-              }
-              ?>
-              <th><?php echo sortLink('user_id', 'User ID', $search, $start_date, $end_date, $order, $dir); ?></th>
-              <th><?php echo sortLink('nombres', 'Nombres', $search, $start_date, $end_date, $order, $dir); ?></th>
-              <th><?php echo sortLink('apellidos', 'Apellidos', $search, $start_date, $end_date, $order, $dir); ?></th>
-              <th><?php echo sortLink('identificacion', 'Identificación', $search, $start_date, $end_date, $order, $dir); ?></th>
-              <th><?php echo sortLink('rol', 'Rol', $search, $start_date, $end_date, $order, $dir); ?></th>
-              <th><?php echo sortLink('hora_acceso', 'Hora de Acceso', $search, $start_date, $end_date, $order, $dir); ?></th>
+              <th>#</th>
+              <th>
+                <a href="<?= sortUrl('nombres', $order, $dir, $search, $start_date, $end_date) ?>" class="table-sort-link">
+                  Usuario <?= sortIcon('nombres', $order, $dir) ?>
+                </a>
+              </th>
+              <th>
+                <a href="<?= sortUrl('identificacion', $order, $dir, $search, $start_date, $end_date) ?>" class="table-sort-link">
+                  Identificación <?= sortIcon('identificacion', $order, $dir) ?>
+                </a>
+              </th>
+              <th>
+                <a href="<?= sortUrl('rol', $order, $dir, $search, $start_date, $end_date) ?>" class="table-sort-link">
+                  Rol <?= sortIcon('rol', $order, $dir) ?>
+                </a>
+              </th>
+              <th class="text-end">
+                <a href="<?= sortUrl('hora_acceso', $order, $dir, $search, $start_date, $end_date) ?>" class="table-sort-link justify-content-end">
+                  Fecha y Hora <?= sortIcon('hora_acceso', $order, $dir) ?>
+                </a>
+              </th>
             </tr>
-            </thead>
-            <tbody>
-            <?php if ($result && $result->num_rows > 0): ?>
-              <?php while ($row = $result->fetch_assoc()): ?>
+          </thead>
+          <tbody>
+            <?php if ($total > 0): ?>
+              <?php foreach ($accesos as $index => $acceso): ?>
+                <?php $localTime = formatLocalAccessTime($acceso['hora_acceso']); ?>
                 <tr>
-                  <td><?php echo $row['user_id']; ?></td>
-                  <td><?php echo $row['nombres']; ?></td>
-                  <td><?php echo $row['apellidos']; ?></td>
-                  <td><?php echo $row['identificacion']; ?></td>
-                  <td><?php echo $row['rol']; ?></td>
-                  <td><?php echo $row['hora_acceso']; ?></td>
+                  <td class="text-muted small fw-semibold"><?= $index + 1 ?></td>
+                  <td>
+                    <div class="fw-bold text-dark">
+                      <?= htmlspecialchars($acceso['nombres'] . ' ' . $acceso['apellidos']) ?>
+                    </div>
+                    <small class="text-muted">Usuario ID: <?= htmlspecialchars($acceso['user_id']) ?></small>
+                  </td>
+                  <td class="fw-semibold text-secondary">
+                    <?= htmlspecialchars($acceso['identificacion']) ?>
+                  </td>
+                  <td>
+                    <?php if (!empty($acceso['rol'])): ?>
+                      <span class="role-pill role-user"><?= htmlspecialchars($acceso['rol']) ?></span>
+                    <?php else: ?>
+                      <span class="text-muted small">Sin rol</span>
+                    <?php endif; ?>
+                  </td>
+                  <td class="text-end">
+                    <span class="fw-semibold text-dark me-2"><?= $localTime['fecha'] ?></span>
+                    <span class="dash-time-badge"><?= $localTime['hora'] ?></span>
+                  </td>
                 </tr>
-              <?php endwhile; ?>
+              <?php endforeach; ?>
             <?php else: ?>
               <tr>
-                <td colspan="7">No se encontraron registros.</td>
+                <td colspan="5" class="text-center py-5 text-muted">
+                  <i class="bi bi-inbox fs-2 d-block mb-2 opacity-50"></i>
+                  No se encontraron registros de acceso con los criterios actuales.
+                </td>
               </tr>
             <?php endif; ?>
           </tbody>
         </table>
-
+      </div>
     </div>
-  </div>
+  </main>
 
-  <!-- Gráficas Tab -->
-<div class="tab-pane fade" id="graficas" role="tabpanel" aria-labelledby="graficas-tab">
+  <footer class="text-center py-3">
+    <small class="text">&copy; 2024 TagNova · Panel de Accesos</small>
+  </footer>
 
-<div class="container mt-5">
-
-<div id="chartsCarousel" class="carousel carousel-dark slide" data-bs-ride="carousel" data-bs-interval="8000" data-bs-pause="hover">
-
-    <div class="carousel-inner">
-
-
-      <div class="carousel-item active">
-
-        <div class="chart-wrapper">
-          <h5 class="text-center mb-3 boldtext">Accesos por Rol</h5>
-          <canvas id="rolChart" class="access-chart"></canvas>
-        </div>
-
-      </div>
-
-      <div class="carousel-item">
-
-        <div class="chart-wrapper">
-          <h5 class="text-center mb-3 boldtext">Accesos por Día</h5>
-          <canvas id="accesosPorDiaChart" class="access-chart"></canvas>
-        </div>
-
-      </div>
-
-      <div class="carousel-item">
-
-        <div class="chart-wrapper">
-          <h5 class="text-center mb-3 boldtext">Accesos por Usuario</h5>
-          <canvas id="usuarioChart" class="access-chart"></canvas>
-        </div>
-
-      </div>
-
-      <div class="carousel-item">
-
-        <div class="chart-wrapper">
-          <h5 class="text-center mb-3 boldtext">Accesos Acumulados</h5>
-          <canvas id="lineaAccesosChart" class="access-chart"></canvas>
-        </div>
-
-      </div>
-
-    </div>
-
-    <button class="carousel-control-prev" type="button" data-bs-target="#chartsCarousel" data-bs-slide="prev">
-      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-      <span class="visually-hidden">Previous</span>
-    </button>
-    <button class="carousel-control-next" type="button" data-bs-target="#chartsCarousel" data-bs-slide="next">
-      <span class="carousel-control-next-icon" aria-hidden="true"></span>
-      <span class="visually-hidden">Next</span>
-    </button>
-
-  </div>
-
-<script>
-  const rolData = <?php echo json_encode($rolData); ?>;
-  const fechaData = <?php echo json_encode($fechaData); ?>;
-  const usuarioData = <?php echo json_encode($usuarioData); ?>;
-  const identificacionData = <?php echo json_encode($identificacionData); ?>;
-
-  document.addEventListener("DOMContentLoaded", function () {
-
-
-    // Roles Chart (Bar)
-    new Chart(document.getElementById('rolChart'), {
-      type: 'bar',
-      data: {
-        labels: Object.keys(rolData),
-        datasets: [{
-          data: Object.values(rolData),
-          backgroundColor: ['#2980b9', '#f39c12', '#27ae60', '#e74c3c', '#8e44ad'],
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: { legend: { display: false } }
-        
-      }
-    });
-
-  // Accesos por Día (Bar)
-    new Chart(document.getElementById('accesosPorDiaChart'), {
-      type: 'bar',
-      data: {
-        labels: Object.keys(fechaData),
-        datasets: [{
-          label: 'Accesos por Día',
-          data: Object.values(fechaData),
-          backgroundColor: '#1c699c'
-        }]
-      },
-      options: {
-        responsive: true,
-        scales: {
-          x: { title: { display: true, text: 'Fecha' }},
-          y: { title: { display: true, text: 'Cantidad' }}
-        }
-      }
-    });
-
-
-    // Accesos por Usuario (Horizontal Bar)
-    new Chart(document.getElementById('usuarioChart'), {
-      type: 'bar',
-      data: {
-        labels: Object.keys(usuarioData),
-        datasets: [{
-          label: 'Accesos por Usuario',
-          data: Object.values(usuarioData),
-          backgroundColor: '#f39c12'
-        }]
-      },
-      options: {
-        indexAxis: 'y',
-        responsive: true,
-        scales: {
-          x: { title: { display: true, text: 'Cantidad' }},
-          y: { title: { display: true, text: 'Usuario' }}
-        }
-      }
-    });
-
-        // Accesos Acumulados (Line)
-    new Chart(document.getElementById('lineaAccesosChart'), {
-      type: 'line',
-      data: {
-        labels: Object.keys(fechaData),
-        datasets: [{
-          label: 'Número de Accesos',
-          data: Object.values(fechaData).reduce((acc, val, i) => {
-            acc.push((acc[i - 1] || 0) + val);
-            return acc;
-          }, []),
-          borderColor: '#27ae60',
-          fill: false
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: { legend: { position: 'top' } }
-      }
-    });
-  });
-  </script>
-
+  <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+  <script>
+    flatpickr(".flatpickr-es", {
+          locale: "es",
+          dateFormat: "Y-m-d",
+          altInput: true,
+          altFormat: "d/m/Y",
+          allowInput: false,
+          disableMobile: true,
+          position: "below"
+        });
+  </script>
 </body>
+
 </html>

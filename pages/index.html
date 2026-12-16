@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TagNova - Su seguridad, nuestra prioridad.</title>
-    <!-- Bootstrap CSS -->
+    <title>TagNova | Su seguridad, nuestra prioridad</title>
+    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,30 +19,29 @@
 <body>
     <!-- Header -->
     <header>
-        <nav class="navbar navbar-expand-xxl">
+        <nav class="navbar navbar-expand-lg navbar-dark">
             <div class="container">
                 <a class="navbar-brand d-flex align-items-center" href="index.html">
-                    <img src="../assets/images/logo.svg" alt="Logo" class="headerlogo me-3">
+                    <img src="../assets/images/logo.svg" alt="TagNova Logo" class="headerlogo me-2">
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Alternar navegación">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item ">
+                    <ul class="navbar-nav ms-auto align-items-lg-center">
+                        <li class="nav-item">
                             <a class="nav-link" href="about.html">Sobre Nosotros</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="services.html">Nuestros Servicios</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="testimonials.php">Testimonios</a>
-                        </li>
-                        <li class="nav-item">
                             <a class="nav-link" href="contact.html">Contáctanos</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="../auth/auth.php">Acceder</a>
+                        <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                            <a class="nav-link nav-cta-login" href="../auth/auth.php">
+                                <i class="bi bi-shield-lock-fill me-1"></i> Acceder
+                            </a>
                         </li>
                     </ul>
                 </div>
@@ -48,41 +49,108 @@
         </nav>
     </header>
 
-    <!-- Hero Section -->
+   <!-- Hero Section -->
     <section id="hero">
         <div class="container">
-            <div class="hero-content">
-                <h2>Su Seguridad, Nuestra Prioridad</h2>
-                <p>Su aliado en tecnología RFID para la más alta protección de datos.</p>
-                <a href="services.html" class="cta-button">Conoce más</a>
+            <div class="col-lg-7 hero-content text-center text-lg-start">
+                <span class="hero-badge mb-3">
+                    <i class="bi bi-broadcast-pin me-1"></i> Tecnología RFID &amp; Control Inteligente
+                </span>
+                <h2>Su Seguridad, Nuestra Prioridad.</h2>
+                <p>Su aliado en tecnología RFID para el control de acceso y la más alta protección de datos personales.</p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                    <a href="services.html" class="cta-button">Conoce más</a>
+                    <a href="../auth/auth.php" class="cta-button-secondary">Acceder</a>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- About Us Section -->
+<!-- Pillars Strip (Capacidades reales con los íconos) -->
+    <section class="metrics-strip-wrapper">
+        <div class="metrics-strip row g-3 text-start">
+            <div class="col-md-4">
+                <div class="metric-item">
+                    <i class="bi bi-broadcast metric-icon"></i>
+                    <div>
+                        <strong class="d-block fs-5 text-primary">Lectura sin contacto</strong>
+                        <span class="text-muted small">Identificación mediante etiquetas RFID</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="metric-item">
+                    <i class="bi bi-shield-check metric-icon"></i>
+                    <div>
+                        <strong class="d-block fs-5 text-primary">Auditoría de accesos</strong>
+                        <span class="text-muted small">Historial y trazabilidad en tiempo real</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="metric-item">
+                    <i class="bi bi-person-badge-fill metric-icon"></i>
+                    <div>
+                        <strong class="d-block fs-5 text-primary">Gestión por roles</strong>
+                        <span class="text-muted small">Control de usuarios y permisos</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<!-- About Us Section -->
     <section id="about-us" class="py-5">
         <div class="container text-center py-4">
-            <h2>Nuestro Objetivo</h2>
+            <span class="section-eyebrow">Propósito TagNova</span>
+            <h2 class="section-heading">Nuestro Objetivo</h2>
             <p class="lead mx-auto mb-5">
                 Proporcionar una alternativa a los controles de acceso tradicionales y fomentar un manejo eficiente y seguro de los datos personales a través de tecnología RFID.
             </p>
             
-            <div class="row g-4">
+            <div class="row g-4 text-start">
                 <div class="col-md-6">
-                    <div class="card">
-                        <img src="../assets/images/rfidtech.jpg" class="card-img-top" alt="Tecnología RFID">
-                        <div class="card-body">
-                            <h3 class="boldtext">Tecnología RFID</h3>
-                            <p class="card-text">Soluciones innovadoras que utilizan RFID para mejorar la seguridad de los datos y el control de acceso.</p>
+                    <div class="card objective-card">
+                        <div class="card-img-wrapper">
+                            <img src="../assets/images/rfidtech.jpg" class="card-img-top" alt="Tecnología RFID">
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <span class="objective-icon-box">
+                                    <i class="bi bi-cpu-fill"></i>
+                                </span>
+                                <h3 class="boldtext mb-0">Tecnología RFID</h3>
+                            </div>
+                            <p class="card-text mb-3">
+                                Soluciones innovadoras basadas en identificación por radiofrecuencia para fortalecer la seguridad y agilizar el control de acceso sin contacto.
+                            </p>
+                            <ul class="objective-highlights list-unstyled mb-0">
+                                <li><i class="bi bi-check-circle-fill me-2"></i>Validación instantánea mediante tags físicos</li>
+                                <li><i class="bi bi-check-circle-fill me-2"></i>Alternativa moderna frente a llaves o planillas</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
+
                 <div class="col-md-6">
-                    <div class="card">
-                        <img src="../assets/images/datamanagement.jpg" class="card-img-top" alt="Manejo de Datos">
-                        <div class="card-body">
-                            <h3 class="boldtext">Gestión de Datos</h3>
-                            <p class="card-text">Manejo eficiente de datos personales para mejorar la seguridad y el cumplimiento normativo.</p>
+                    <div class="card objective-card">
+                        <div class="card-img-wrapper">
+                            <img src="../assets/images/datamanagement.jpg" class="card-img-top" alt="Manejo de Datos">
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <span class="objective-icon-box">
+                                    <i class="bi bi-database-lock"></i>
+                                </span>
+                                <h3 class="boldtext mb-0">Gestión de Datos</h3>
+                            </div>
+                            <p class="card-text mb-3">
+                                Administración centralizada y trazable de la información personal para garantizar integridad, privacidad y cumplimiento normativo.
+                            </p>
+                            <ul class="objective-highlights list-unstyled mb-0">
+                                <li><i class="bi bi-check-circle-fill me-2"></i>Bitácora histórica de ingresos y actividad</li>
+                                <li><i class="bi bi-check-circle-fill me-2"></i>Control granular de permisos por rol</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
@@ -90,20 +158,29 @@
         </div>
     </section>
 
-    <!-- Featured Solutions Section -->
+ <!-- Featured Solutions Section -->
     <section id="featured-solutions" class="py-5">
-        <div class="container">
-            <h2 class="text-center mb-5">Soluciones Destacadas</h2>
+        <div class="container py-3">
+            <div class="text-center mb-5">
+                <span class="section-eyebrow">Ecosistema</span>
+                <h2 class="section-heading">Soluciones Destacadas</h2>
+                <p class="text-muted mb-0">Haz clic en cada tarjeta para explorar sus detalles.</p>
+            </div>
             
             <div class="row g-4">
                 <div class="col-md-4">
-                    <div class="solution-flipcard">
+                    <div class="solution-flipcard" role="button" tabindex="0">
                         <div class="solution-flipcard-inner">
                             <div class="solution-flipcard-front">
+                                <div class="flipcard-icon-badge">
+                                    <i class="bi bi-door-open-fill"></i>
+                                </div>
                                 <h3 class="boldtext">Control de Acceso RFID</h3>
                                 <p>Mejore la seguridad de su espacio con sistemas de acceso RFID.</p>
+                                <span class="flip-hint"><i class="bi bi-hand-index-thumb me-1"></i> Clic para ver detalle</span>
                             </div>
                             <div class="solution-flipcard-back">
+                                <h3>Control de Acceso</h3>
                                 <p>El control de acceso RFID consiste en un sistema que utiliza etiquetas RFID para identificar y controlar el acceso a lugares, equipos o información.</p>
                                 <a href="services.html" class="fcb-button">Conoce más</a>
                             </div>
@@ -112,13 +189,18 @@
                 </div>
                 
                 <div class="col-md-4">
-                    <div class="solution-flipcard">
+                    <div class="solution-flipcard" role="button" tabindex="0">
                         <div class="solution-flipcard-inner">
                             <div class="solution-flipcard-front">
+                                <div class="flipcard-icon-badge">
+                                    <i class="bi bi-box-seam-fill"></i>
+                                </div>
                                 <h3 class="boldtext">Gestión de Inventario</h3>
                                 <p>Optimice el seguimiento de inventarios en tiempo real.</p>
+                                <span class="flip-hint"><i class="bi bi-hand-index-thumb me-1"></i> Clic para ver detalle</span>
                             </div>
                             <div class="solution-flipcard-back">
+                                <h3>Inventario Inteligente</h3>
                                 <p>La gestión de inventario RFID consiste en usar tecnología de identificación por radiofrecuencia (RFID) para rastrear y controlar los productos en un almacén.</p>
                                 <a href="services.html" class="fcb-button">Conoce más</a>
                             </div>
@@ -127,13 +209,18 @@
                 </div>
                 
                 <div class="col-md-4">
-                    <div class="solution-flipcard">
+                    <div class="solution-flipcard" role="button" tabindex="0">
                         <div class="solution-flipcard-inner">
                             <div class="solution-flipcard-front">
+                                <div class="flipcard-icon-badge">
+                                    <i class="bi bi-router-fill"></i>
+                                </div>
                                 <h3 class="boldtext">Integración IoT</h3>
                                 <p>Integre dispositivos IoT para una administración de datos avanzada.</p>
+                                <span class="flip-hint"><i class="bi bi-hand-index-thumb me-1"></i> Clic para ver detalle</span>
                             </div>
                             <div class="solution-flipcard-back">
+                                <h3>Conectividad IoT</h3>
                                 <p>La integración de RFID e IoT consiste en conectar un lector RFID a un terminal de internet para identificar y rastrear objetos etiquetados.</p>
                                 <a href="services.html" class="fcb-button">Conoce más</a>
                             </div>
@@ -143,30 +230,37 @@
             </div>
         </div>
     </section>
-
     <!-- Footer -->
     <footer class="py-5">
         <div class="container text-center">
             <h2>Contáctanos</h2>
             <p class="mb-1">Email: <a href="mailto:tagnova444@gmail.com">tagnova444@gmail.com</a></p>
             <p class="mb-3">Teléfono: +57 317 886 2778</p>
-            <p class="social-media mb-3">&copy; 2024 TagNova. Todos los derechos reservados.</p>
+            <hr class="footer-divider my-3 mx-auto">
+            <p class="social-media mb-0">&copy; 2024 TagNova. Todos los derechos reservados.</p>
         </div>
     </footer>
 
     <!-- Bootstrap JS Bundle with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        // Feature card animation on hover
+<script>
         document.addEventListener("DOMContentLoaded", () => {
             const featureCards = document.querySelectorAll('.solution-flipcard');
-    
-            featureCards.forEach((card, index) => {
-                card.addEventListener('click', () => {
-                    card.classList.add('flipped');
+            featureCards.forEach((card) => {
+                card.addEventListener('click', (e) => {
+                    if (!e.target.closest('a')) {
+                        card.classList.toggle('flipped');
+                    }
+                });
+                card.addEventListener('keydown', (e) => {
+                    if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('a')) {
+                        e.preventDefault();
+                        card.classList.toggle('flipped');
+                    }
                 });
             });
         });
     </script>
 </body>
+
 </html>

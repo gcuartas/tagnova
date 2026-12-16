@@ -23,6 +23,9 @@ const char* password = WIFI_PASSWORD;
 const char* obtenerModoURL = OBTENER_MODO_URL;
 const char* controlAccesoURL = CONTROL_ACCESO_URL;
 
+// API Key for server authentication (loaded from secrets.h)
+const char* deviceApiKey = DEVICE_API_KEY;
+
 // Variables para el modo actual
 // Por defecto, la ESP32 opera en modo "validar"
 String modoActual = "validar";  // Default mode
@@ -67,10 +70,9 @@ void setup() {
 
 
 void loop() {
-  if (WiFi.status() != WL_CONNECTED &&
-      millis() - lastWiFiRetry >= wifiRetryInterval) {
-    lastWiFiRetry = millis();
-    connectToWiFi();
+  if (WiFi.status() == WL_CONNECTED && (millis() - lastModeCheck >= modeCheckInterval)) {
+    lastModeCheck = millis();
+    updateMode();
   }
 
   // Si la ESP32 está en modo registro, emitir un beep corto cada 2 segundos
@@ -93,10 +95,12 @@ void loop() {
     return;
   }
   
-  // Leer el código del tag
-  String rfidTag = "";
-  for(byte i = 0; i < mfrc522.uid.size; i++) {
-    rfidTag += String(mfrc522.uid.uidByte[i], HEX);
+  // Leer el código del tag sin colisiones
+String rfidTag = "";
+  char hexByte[3];
+  for (byte i = 0; i < mfrc522.uid.size; i++) {
+    sprintf(hexByte, "%02X", mfrc522.uid.uidByte[i]);
+    rfidTag += hexByte;
   }
   mfrc522.PICC_HaltA();
   Serial.println("Tag detectado: " + rfidTag);
@@ -157,9 +161,10 @@ void updateMode() {
   }
 
 
-    HTTPClient http;
-    http.setTimeout(30000);
-    http.begin(obtenerModoURL);
+  HTTPClient http;
+  http.setTimeout(30000);
+  http.begin(obtenerModoURL);
+  http.addHeader("X-API-KEY", deviceApiKey);
 
     int retries = 3;  // Number of retries
     int httpCode = -1;
@@ -208,7 +213,9 @@ void updateMode() {
 void sendHTTP(String url, bool beepOnValidate) {
   if(WiFi.status() == WL_CONNECTED) {
     HTTPClient http;
+    http.setTimeout(30000);
     http.begin(url);
+    http.addHeader("X-API-KEY", deviceApiKey);
     int httpCode = http.GET();
     if(httpCode > 0) {
       String response = http.getString();
