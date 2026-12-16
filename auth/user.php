@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_csrf_token();
 
     $fields = [];
-    foreach (['nombres', 'apellidos', 'email', 'rol', 'identificacion'] as $field) {
+    foreach (['nombres', 'apellidos', 'email'] as $field) {
         $value = $_POST[$field] ?? null;
         if (!is_string($value)) {
             $error_message = 'Datos del formulario no válidos.';
@@ -83,28 +83,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset($error_message)) {
         if ($changingPassword) {
             $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+            // Con cambio de contraseña
             $updateStmt = $pdo->prepare(
-                'UPDATE users SET nombres = ?, apellidos = ?, email = ?, password = ?, rol = ?, identificacion = ? WHERE id = ?'
+                'UPDATE users SET nombres = ?, apellidos = ?, email = ?, password = ? WHERE id = ?'
             );
             $updateStmt->execute([
                 $fields['nombres'],
                 $fields['apellidos'],
                 $fields['email'],
                 $hashedPassword,
-                $fields['rol'],
-                $fields['identificacion'],
                 $user_id
             ]);
         } else {
+            // Sin cambio de contraseña
             $updateStmt = $pdo->prepare(
-                'UPDATE users SET nombres = ?, apellidos = ?, email = ?, rol = ?, identificacion = ? WHERE id = ?'
+                'UPDATE users SET nombres = ?, apellidos = ?, email = ? WHERE id = ?'
             );
             $updateStmt->execute([
                 $fields['nombres'],
                 $fields['apellidos'],
                 $fields['email'],
-                $fields['rol'],
-                $fields['identificacion'],
                 $user_id
             ]);
         }
@@ -291,12 +289,12 @@ function formatUserLocalTime(string $dbDateTime): array {
 
                     <div class="col-sm-6">
                       <label for="identificacion" class="form-label">Identificación</label>
-                      <input type="text" id="identificacion" name="identificacion" class="form-control" value="<?= htmlspecialchars($user['identificacion']) ?>" required>
+                      <input type="text" id="identificacion" name="identificacion" class="form-control" value="<?= htmlspecialchars($user['identificacion']) ?>" disabled>
                     </div>
 
                     <div class="col-sm-6">
                       <label for="rol" class="form-label">Rol</label>
-                      <input type="text" id="rol" name="rol" class="form-control" value="<?= htmlspecialchars($user['rol']) ?>" required>
+                      <input type="text" id="rol" name="rol" class="form-control" value="<?= htmlspecialchars($user['rol']) ?>" disabled>
                     </div>
 
                     <div class="col-12">

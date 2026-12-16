@@ -95,10 +95,12 @@ void loop() {
     return;
   }
   
-  // Leer el código del tag
-  String rfidTag = "";
-  for(byte i = 0; i < mfrc522.uid.size; i++) {
-    rfidTag += String(mfrc522.uid.uidByte[i], HEX);
+  // Leer el código del tag sin colisiones
+String rfidTag = "";
+  char hexByte[3];
+  for (byte i = 0; i < mfrc522.uid.size; i++) {
+    sprintf(hexByte, "%02X", mfrc522.uid.uidByte[i]);
+    rfidTag += hexByte;
   }
   mfrc522.PICC_HaltA();
   Serial.println("Tag detectado: " + rfidTag);
@@ -159,9 +161,10 @@ void updateMode() {
   }
 
 
-    HTTPClient http;
-    http.setTimeout(30000);
-    http.begin(obtenerModoURL);
+  HTTPClient http;
+  http.setTimeout(30000);
+  http.begin(obtenerModoURL);
+  http.addHeader("X-API-KEY", deviceApiKey);
 
     int retries = 3;  // Number of retries
     int httpCode = -1;
@@ -210,6 +213,7 @@ void updateMode() {
 void sendHTTP(String url, bool beepOnValidate) {
   if(WiFi.status() == WL_CONNECTED) {
     HTTPClient http;
+    http.setTimeout(30000);
     http.begin(url);
     http.addHeader("X-API-KEY", deviceApiKey);
     int httpCode = http.GET();
