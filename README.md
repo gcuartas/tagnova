@@ -1,108 +1,108 @@
+# TagNova — Sistema de Control de Acceso RFID (v2.0.0)
 
-# 🔐 TagNova - REGRFID Web System
+**TagNova** es una plataforma web full-stack para la gestión, autenticación y monitoreo en tiempo real de accesos físicos mediante tecnología **RFID (ESP32 + RC522)**. Desarrollada en **PHP 8+, MySQL (PDO) y Bootstrap 5**, con localización horaria para Colombia (`America/Bogota`).
 
-TagNova es un sistema web moderno para el registro, control y visualización de accesos mediante tecnología RFID. Desarrollado con PHP, MySQL, HTML5, CSS3 y JavaScript.
+---
 
+## Características Principales
 
+- **Autenticación y Roles:** Inicio de sesión y registro con hash seguro (`password_hash`), protección CSRF en operaciones sensibles y .
+- **Integración Hardware ESP32:** Comunicación vía API autenticada con `X-API-KEY` para alternar dinámicamente entre **Modo Validación** (lectura de acceso con retroalimentación LCD/buzzer) y **Modo Registro** (vinculación de UID RFID a un usuario).
+- **Dashboard Operativo:** Indicadores clave (KPIs) en tiempo real, gráficas interactivas con Chart.js y feed de últimos accesos filtrables por rango de fechas.
+- **Historial y Exportación:** Búsqueda, ordenamiento y filtrado por calendario en español (Flatpickr) con exportación directa a Excel (`.xls`) en hora local (`COT`).
+- **Auditoría y Recuperación:** Bitácora de eventos administrativos y flujo de restablecimiento de contraseña vía correo SMTP (PHPMailer) con tokens temporale.
 
-## 📁 Estructura del Proyecto
+---
 
-REGRFID/
+## Estructura del Proyecto
+
+```text
+tagnova/
+├── admin/                      # Panel administrativo (usuarios, registro RFID, dashboard, accesos, actividad)
+│
 ├── assets/
-│   ├── css/               # Estilos globales (styles.css)
-│   ├── images/            # Imágenes como logo, equipo, etc.
-│   ├── js/                # Scripts personalizados para el funcionamiento del RFID
-│   └── rfid/              # Código del Arduino (rfid.ino)
+│   ├── css/                    # Hoja de estilos unificada (styles.css)
+│   ├── images/                 # Identidad visual y recursos gráficos
+│   ├── js/                     # Endpoint de estado ESP32 (obtener_modo.php) y scripts de interfaz
+│   └── rfid/
+│       └── rfid.ino            # Firmware para microcontrolador ESP32 + MFRC522 + LCD I2C
+│
+├── auth/                       # Login, registro, portal de usuario y recuperación de contraseña
+├── database/
+│   └── schema.sql              # Esquema oficial de la base de datos MySQL
 │
 ├── includes/
-│   ├── config.php         # Conexión a base de datos (PDO)
-│   ├── mail_sender.php    # Envío de correos (PHPMailer)
-│   └── log_activity.php   # Función de registro de actividad
+│   ├── auth_middleware.php     # Validación de sesión, roles y tokens CSRF
+│   ├── config.php              # Conexión PDO y constantes globales
+│   ├── error_handler.php       # Manejo centralizado de errores
+│   ├── log_activity.php        # Registro de auditoría en base de datos
+│   ├── mail_sender.php         # Envío de correos vía PHPMailer (SMTP)
+│   ├── modo.json               # Estado activo del lector (generado en ejecución, ignorado en Git)
+│   ├── secrets.example.php     # Plantilla de configuración local
+│   └── security_headers.php    # Cabeceras HTTP de seguridad (CSP, X-Frame-Options, nosniff)
 │
-├── libs/PHPMailer/        # Librería PHPMailer
+├── libs/PHPMailer/             # Librería de envío SMTP
 │
-├── auth/                  # Módulos de autenticación
-│   ├── auth.php
-│   ├── logout.php
-│   ├── forgot_password.php
-│   ├── send_reset_token.php
-│   ├── reset_password.php
-│   ├── user.php
-│   └── update_password.php
+├── pages/                      # Sitio público (inicio, nosotros, servicios, contacto)
 │
-├── admin/                 # Paneles privados
-│   ├── admin.php
-│   ├── dashboard.php
-│   ├── actividad.php
-│   ├── visualizar_accesos.php
-│   ├── exportar_accesos.php
-|   ├── delete_user.php
-│   └── registro.php
+├── .env.example                # Referencia de variables de entorno
 │
-├── pages/                 # Páginas públicas
-│   ├── index.html
-│   ├── about.html
-│   ├── services.html
-│   └── contact.html
+├── .gitignore                  # Exclusiones de archivos locales y sensibles
 │
+├── LICENSE                     # Licencia MIT
 │
-│
-└── README.md              # Este archivo
-
-🚀 Funcionalidades
-
-- 📲 Registro de usuarios con RFID
-- 👮‍♂️ Panel de administración
-- 👤 Panel de usuario con edición y avatar
-- 📊 Dashboard con gráficas (Chart.js)
-- 🔎 Búsqueda, ordenamiento y filtrado de accesos
-- ✉️ Recuperación de contraseña por email
-- 🧾 Registro de actividad del usuario
-- 📁 Exportación de accesos a Excel
-- 📉 Visualización avanzada de accesos (por rol, día, usuario)
-
-
-## ⚙️ Requisitos
-
-- PHP 8.0+
-- MySQL o MariaDB
-- Servidor local (XAMPP, WAMP, Laragon, etc.)
-- Composer (para PHPMailer si se instala desde cero)
-
-
-## 🧪 Instalación rápida
-
-1. Clona o descomprime el proyecto en tu servidor local:
-   ```
-   C:\xampp\htdocs\REGRFID\
-   ```
-
-2. Crea una base de datos y ejecuta el archivo SQL correspondiente.
-
-3. Configura `DB_HOST`, `DB_NAME`, `DB_USER` y `DB_PASS` en el entorno que ejecuta PHP/Apache, o copia `/includes/secrets.example.php` como `/includes/secrets.php` y edítalo para tu entorno. `secrets.php` está excluido por `.gitignore`; no lo fuerces al repositorio. En XAMPP para Windows, reinicia Apache después de cambiar las variables de entorno. Para producción, usa un usuario de base de datos dedicado y evita `root`. `.env.example` solo es una referencia; PHP no carga ese archivo automáticamente.
-
-4. Configura el correo SMTP mediante las variables de entorno `TAGNOVA_SMTP_USERNAME` y `TAGNOVA_SMTP_PASSWORD` en el entorno que ejecuta PHP/Apache. En XAMPP para Windows, establece las variables en el entorno de Windows y reinicia Apache. No guardes las credenciales en archivos del proyecto.
-
-   Si la contraseña SMTP anterior estuvo en el código, revócala y genera una nueva antes de configurar la variable de entorno.
-
-5. Accede vía navegador:
-   ```
-   http://localhost/REGRFID/pages/index.html
-   ```
+└── README.md
+```
 
 ---
 
-## 🌍 Créditos
+## Requisitos
 
-- 👨‍💻 Proyecto desarrollado por el equipo TagNova
-- 🛠️ Diseño visual personalizado y responsivo
-- 📡 Tecnología RFID con integración Arduino
-- 📬 Sistema de notificaciones vía email con PHPMailer
+- **PHP** 8.0 o superior (extensiones `pdo_mysql`, `mbstring`, `openssl`).
+- **MySQL** 8.0+ o **MariaDB** 10.4+.
+- Servidor web local (**XAMPP**, **Laragon**, **WAMP** o Apache/Nginx).
+- Hardware opcional para pruebas físicas: **ESP32**, lector **RFID RC522**, pantalla **LCD 16x2 I2C** y buzzer activo.
+
+---
+
+## Instalación Rápida
+
+1. **Clonar el repositorio** en el directorio raíz de tu servidor web:
+
+```bash
+git clone [https://github.com/gcuartas/tagnova.git](https://github.com/gcuartas/tagnova.git)
+```
+
+2. **Importar la base de datos:**
+   Crea una base de datos llamada `tagnova` e importa el esquema incluido en `database/schema.sql`.
+
+3. **Configurar credenciales y llaves:**
+   Define las variables de entorno en tu servidor o copia `includes/secrets.example.php` como `includes/secrets.php` (excluido en `.gitignore`). Ten en cuenta que **`.env.example` es únicamente un archivo de referencia; PHP no lo carga automáticamente**:
+   - `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`: conexión a MySQL.
+   - `TAGNOVA_DEVICE_KEY`: llave compartida con el firmware del ESP32 (`X-API-KEY`).
+   - `TAGNOVA_SMTP_USERNAME`, `TAGNOVA_SMTP_PASSWORD`: credenciales SMTP para recuperación de contraseña.
+   - `APP_URL`: URL base de la aplicación (ej. `http://localhost/tagnova`).
+
+   > **Nota:** Si alguna credencial SMTP estuvo expuesta anteriormente, revócala y genera una nueva contraseña de aplicación antes de configurarla.
+
+4. **Crear el primer usuario administrador:**
+   El esquema `database/schema.sql` se entrega limpio sin usuarios precargados. Registra tu primera cuenta desde `auth/auth.php` y promuévela a administrador ejecutando en MySQL:
+
+```sql
+UPDATE users SET is_admin = 1 WHERE email = 'tu_correo@ejemplo.com';
+```
+
+5. **Configurar el firmware ESP32 (opcional):**
+   Crea `assets/rfid/secrets.h` (ignorado en `.gitignore`) junto a `assets/rfid/rfid.ino` con tu SSID/clave WiFi, las URLs completas hacia `assets/js/obtener_modo.php` y `admin/control_acceso.php`, y el mismo valor de `TAGNOVA_DEVICE_KEY`].
+
+6. **Abrir en el navegador:**
+
+```text
+http://localhost/tagnova/pages/index.html
+```
 
 ---
 
-## 📜 Licencia
+## Créditos y Licencia
 
-Este proyecto es de uso académico / privado. Para usos comerciales, contactar con el equipo de desarrollo.
-
----
+Desarrollado por **Gabriel Cuartas** y el equipo **TagNova**. Distribuido bajo la [Licencia MIT](LICENSE).

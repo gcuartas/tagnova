@@ -53,5 +53,7 @@ includes/logs/
 .DS_Store
 Thumbs.db
 
-.clineignore
+# AI tooling
 .clinerules/
+.clineignore
+
